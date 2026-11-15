@@ -55,7 +55,7 @@ Vec3 totalAngularMomentum(const SolarSystem& s, const std::vector<BodyState>& st
 }
 
 double energyError(double E, double E0) {
-	return (E - E0) / abs(E0);
+	return (E - E0) / std::fabs(E0);
 }
 
 double angMomentError(const Vec3& L, const Vec3& L0) {

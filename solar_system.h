@@ -120,6 +120,26 @@ struct SolarSystem {
 			return idx;
 		}
 		
+		int addBody(BodyInfo info, BodyState state) {
+			int idx = static_cast<int>(bodyInfos.size());
+			int pId = info.parentIndex;
+			
+			if(lookup.find(info.naifId) != lookup.end()) {
+				throw std::invalid_argument("body with same naifId already exists");
+			}
+			
+			if(pId != noParent && !(pId >= 0 && pId < idx)) {
+				throw std::invalid_argument("parent body does not yet exist");
+			}
+			
+			lookup.emplace(info.naifId, idx);
+			
+			bodyInfos.emplace_back(std::move(info));
+			bodyStates.emplace_back(std::move(state));
+			
+			return idx;
+		}
+		
 		int indexOf(int naifId) const {
 			auto it = lookup.find(naifId);
 			if(it == lookup.end()) throw std::invalid_argument("planet naifId: " + std::to_string(naifId) + " does not exist in lookup");

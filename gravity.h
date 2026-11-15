@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include "solar_system.h"
 
-std::vector<BodyState> gravitation(const SolarSystem& s, const std::vector<BodyState>& state) {
+inline std::vector<BodyState> gravitation(const SolarSystem& s, const std::vector<BodyState>& state) {
 	if(state.size() != s.size()) throw std::invalid_argument("state array size mismatch to solar system");
 	std::vector<BodyState> derivState;
 	derivState.reserve(state.size());
@@ -19,6 +19,7 @@ std::vector<BodyState> gravitation(const SolarSystem& s, const std::vector<BodyS
 			
 			double mu_j = s.getInfo(static_cast<int>(j)).mu;
 			Vec3 r = state[j].position - state[i].position;
+			if(r.mag() == 0) throw std::runtime_error("distance between bodies cannot be 0");
 			double r2 = r.dot(r);
 			assert(r2 > 0 && "Zero Distance");
 			acc += mu_j * r/(r2 * sqrt(r2));
