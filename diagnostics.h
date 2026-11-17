@@ -9,7 +9,7 @@
 #include "constants.h"
 #include "vec3.h"
 
-double totalEnergy(const SolarSystem& s, const std::vector<BodyState>& states) {
+inline double totalEnergy(const SolarSystem& s, const std::vector<BodyState>& states) {
 	if(states.size() != s.size()) throw std::invalid_argument("state vector size mismatch");
 	
 	double KE = 0.0; // KE in Joule*G
@@ -30,7 +30,7 @@ double totalEnergy(const SolarSystem& s, const std::vector<BodyState>& states) {
 	return (KE + PE) / constants::G;
 }
 
-Vec3 totalLinearMomentum(const SolarSystem& s, const std::vector<BodyState>& states) {
+inline Vec3 totalLinearMomentum(const SolarSystem& s, const std::vector<BodyState>& states) {
 	if(states.size() != s.size()) throw std::invalid_argument("state vector size mismatch");
 	
 	Vec3 P_total = Vec3(); // linear momentum in Ns*G
@@ -42,7 +42,7 @@ Vec3 totalLinearMomentum(const SolarSystem& s, const std::vector<BodyState>& sta
 	return P_total / constants::G;
 }
 
-Vec3 totalAngularMomentum(const SolarSystem& s, const std::vector<BodyState>& states) {
+inline Vec3 totalAngularMomentum(const SolarSystem& s, const std::vector<BodyState>& states) {
 	if(states.size() != s.size()) throw std::invalid_argument("state vector size mismatch");
 	
 	Vec3 L_total = Vec3(); // angular momentum in Ns*G
@@ -54,15 +54,15 @@ Vec3 totalAngularMomentum(const SolarSystem& s, const std::vector<BodyState>& st
 	return L_total / constants::G;
 }
 
-double energyError(double E, double E0) {
+inline double energyError(double E, double E0) {
 	return (E - E0) / std::fabs(E0);
 }
 
-double angMomentError(const Vec3& L, const Vec3& L0) {
+inline double angMomentError(const Vec3& L, const Vec3& L0) {
 	return (L - L0).mag() / L0.mag();
 }
 
-double linMomentError(const Vec3& P, const Vec3& P0, const SolarSystem& s, const std::vector<BodyState>& states) {
+inline double linMomentError(const Vec3& P, const Vec3& P0, const SolarSystem& s, const std::vector<BodyState>& states) {
 	if(states.size() != s.size()) throw std::invalid_argument("state vector size mismatch");
 	
 	double numerator = (P - P0).mag();

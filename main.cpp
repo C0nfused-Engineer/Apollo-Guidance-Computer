@@ -38,7 +38,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
 	Integrator I = yoshida4;
 	while(step < stepTotal) {
 		std::vector<BodyState> next = I(sys, sys.getStates(), dt);
-		sys.setStates(next, dt);
+		sys.setStates(next, step, dt);
 		
 		if((step + 1) % stepsPerDay == 0) {
 			double E = totalEnergy(sys, sys.getStates());

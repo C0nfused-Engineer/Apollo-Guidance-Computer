@@ -16,7 +16,10 @@ epoch 2000 1 1 12 00 00
 	//position X Y Z
 	//velocity X Y Z
 	
-	// Below Here for Body info later
+	// Body Specific Info
+	//j2 J2
+	//refrad REFRAD
+	//pole RA DEC
 //}
 {
 	name Sun
@@ -28,7 +31,7 @@ epoch 2000 1 1 12 00 00
 	position -1.067706805380953E+06 -3.960361847959462E+05 -1.380651842868809E+05
 	velocity 9.312571926520472E-03 -1.170150612817771E-02 -5.251266205200356E-03
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Mercury
@@ -40,7 +43,7 @@ epoch 2000 1 1 12 00 00
 	position -2.052943316123468E+07 -6.032400395827633E+07 -3.013083786411830E+07
 	velocity 3.700430442920571E+01 -8.541376789510446E+00 -8.398372409672424E+00
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Venus
@@ -52,7 +55,7 @@ epoch 2000 1 1 12 00 00
 	position -1.085242008575715E+08 -7.318564959678600E+06 3.548121861333776E+06
 	velocity 1.391218601189967E+00 -3.202951993781091E+01 -1.449708673947320E+01
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Earth
@@ -64,7 +67,7 @@ epoch 2000 1 1 12 00 00
 	position -2.756674048281145E+07 1.323613811535491E+08 5.741865328625385E+07
 	velocity -2.978494749851088E+01 -5.029753814928081E+00 -2.180645069035755E+00
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Moon
@@ -76,7 +79,7 @@ epoch 2000 1 1 12 00 00
 	position -2.785834886699916E+07 1.320946643196950E+08 5.734255079894725E+07
 	velocity -2.914141610952193E+01 -5.695841497884601E+00 -2.481970773696848E+00
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Mars
@@ -88,7 +91,7 @@ epoch 2000 1 1 12 00 00
 	position 2.069804338364610E+08 -1.864170112571357E+05 -5.667227497442207E+06
 	velocity 1.171984975692608E+00 2.390670819298843E+01 1.093392065056128E+01
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Phobos
@@ -100,7 +103,7 @@ epoch 2000 1 1 12 00 00
 	position 2.069784448585325E+08 -1.951601714823861E+05 -5.670409759091710E+06
 	velocity 3.015167323354003E+00 2.386371116428100E+01 9.915593814014873E+00
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Deimos
@@ -112,7 +115,7 @@ epoch 2000 1 1 12 00 00
 	position 2.069908002767496E+08 -2.021646749646674E+05 -5.681172843519378E+06
 	velocity 2.212841442567695E+00 2.475024265716711E+01 1.075503304426905E+01
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Ceres
@@ -124,7 +127,7 @@ epoch 2000 1 1 12 00 00
 	position -3.570100537503446E+08 8.123520469843985E+07 1.107476694834988E+08
 	velocity -6.196624728846403E+00 -1.705827086161680E+01 -6.765800523726184E+00
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Pallas
@@ -136,7 +139,7 @@ epoch 2000 1 1 12 00 00
 	position -1.269002268927843E+08 2.904887908103527E+08 -4.912457343501389E+07
 	velocity -2.031372264343589E+01 -9.189004891206702E+00 3.220148192842942E+00
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Vesta
@@ -148,7 +151,7 @@ epoch 2000 1 1 12 00 00
 	position -2.035604580925851E+08 -2.428277485208583E+08 -7.020476872824213E+07
 	velocity 1.667424583221878E+01 -1.112020505619099E+01 -6.606095439295565E+00
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Jupiter
@@ -160,7 +163,7 @@ epoch 2000 1 1 12 00 00
 	position 5.974999178516835E+08 4.089902697993661E+08 1.607562616932818E+08
 	velocity -7.900547720245487E+00 1.017187257622670E+01 4.552504127783227E+00
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Io
@@ -172,7 +175,7 @@ epoch 2000 1 1 12 00 00
 	position 5.978996320880131E+08 4.091046280331596E+08 1.608174643602226E+08
 	velocity -1.329762943603226E+01 2.514085789892046E+01 1.159324671672037E+01
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Europa
@@ -184,7 +187,7 @@ epoch 2000 1 1 12 00 00
 	position 5.969386733779361E+08 4.086707759341240E+08 1.605981752688281E+08
 	velocity -4.382528730111295E-01 -4.656848447544597E-01 -2.962724920973372E-01
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Ganymede
@@ -196,7 +199,7 @@ epoch 2000 1 1 12 00 00
 	position 5.966785727568232E+08 4.083751841259785E+08 1.604519235719095E+08
 	velocity -9.129106216001031E-01 2.613956810344494E+00 1.024683322112418E+00
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Callisto
@@ -208,7 +211,7 @@ epoch 2000 1 1 12 00 00
 	position 5.978249975823166E+08 4.106639271877642E+08 1.615524597581377E+08
 	velocity -1.597351999396830E+01 1.155365935823254E+01 5.087890651981713E+00
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Saturn
@@ -220,7 +223,7 @@ epoch 2000 1 1 12 00 00
 	position 9.573176521103407E+08 9.233194350574769E+08 3.401627932740891E+08
 	velocity -7.421900386838120E+00 6.098450820882325E+00 2.837547973276323E+00
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Uranus
@@ -232,7 +235,7 @@ epoch 2000 1 1 12 00 00
 	position 2.157907112723417E+09 -1.871307099571182E+09 -8.501069259961469E+08
 	velocity 4.646584677611653E+00 4.251110198227456E+00 1.796121552064855E+00
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }
 {
 	name Neptune
@@ -244,5 +247,5 @@ epoch 2000 1 1 12 00 00
 	position 2.513978816984908E+09 -3.438170168305322E+09 -1.469851595078865E+09
 	velocity 4.474587918382480E+00 2.876584787253288E+00 1.065773120376900E+00
 	
-	// Below Here for Body info later
+	// Body Specific Info
 }

@@ -164,10 +164,10 @@ struct SolarSystem {
 			return bodyStates;
 		}
 		
-		void setStates(const std::vector<BodyState>& s, double deltaTime) {
+		void setStates(const std::vector<BodyState>& s, int steps, double deltaTime) {
 			if(s.size() != bodyStates.size()) throw std::invalid_argument("size mismatch");
 			bodyStates = s;
-			epoch += deltaTime;
+			epoch = epoch + steps * deltaTime;
 		}
 		
 		const BodyState& getState(int idx) const {

@@ -1,6 +1,6 @@
-// time.h
-#ifndef TIME_H
-#define TIME_H
+// sim_time.h
+#ifndef SIM_TIME_H
+#define SIM_TIME_H
 
 #include <cstdint>
 #include "constants.h"

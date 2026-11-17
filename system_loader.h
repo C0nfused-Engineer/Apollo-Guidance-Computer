@@ -6,7 +6,7 @@
 #include <string>
 #include <fstream>
 #include "solar_system.h"
-#include "time.h"
+#include "sim_time.h"
 
 inline std::vector<std::string> splitLine(const std::string& s) {
 	std::istringstream iss(s);
