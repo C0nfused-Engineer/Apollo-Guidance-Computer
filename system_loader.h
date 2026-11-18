@@ -55,6 +55,18 @@ inline SolarSystem buildFromFile(std::string loadPath) {
 			} else {
 				info.parentIndex = sys.indexOf(std::stoi(tokens[1]));
 			}
+		} else if(key == "pole") {
+			if(tokens.size() < 3) {
+				throw std::runtime_error("pole line does not contain 2 entries");
+			}
+			double RA = std::stod(tokens[1]);
+			double DEC = std::stod(tokens[2]);
+			
+			info.poleVec = Vec3(cos(DEC)*cos(RA), cos(DEC)*sin(RA), sin(DEC));
+		} else if(key == "j2") {
+			info.j2 = std::stod(tokens[1]);
+		} else if(key == "refrad") {
+			info.referenceRadius = std::stod(tokens[1]);
 		} else if(key == "position") {
 			if(tokens.size() < 4) {
 				throw std::runtime_error("position line does not contain 3 entries");

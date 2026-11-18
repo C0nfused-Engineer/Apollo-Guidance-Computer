@@ -18,6 +18,9 @@ struct BodyInfo {
 	double mu = std::numeric_limits<double>::quiet_NaN(); // m3/s2
 	double radius = std::numeric_limits<double>::quiet_NaN(); // mean, m
 	int parentIndex = noParent;
+	Vec3 poleVec;
+	double j2 = -1;
+	double referenceRadius = -1;
 };
 
 struct BodyState {
