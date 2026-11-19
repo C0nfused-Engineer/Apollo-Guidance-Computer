@@ -80,6 +80,10 @@ inline SolarSystem buildFromFile(std::string loadPath) {
 		}
 	}
 	
+	if(info.j2 != -1 && info.referenceRadius != -1) {
+		info.j2Coefficient = (3.0/2.0)*info.j2*info.mu*info.referenceRadius*info.referenceRadius;
+	}
+	
 	return sys;
 }
 

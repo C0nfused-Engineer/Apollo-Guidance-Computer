@@ -19,6 +19,7 @@ struct BodyInfo {
 	double radius = std::numeric_limits<double>::quiet_NaN(); // mean, m
 	int parentIndex = noParent;
 	Vec3 poleVec;
+	double j2Constant = -1;
 	double j2 = -1;
 	double referenceRadius = -1;
 };
