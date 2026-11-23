@@ -31,14 +31,15 @@ int main(int /*argc*/, char* /*argv*/[]) {
 	std::printf("Day 0 >> Total E: %.6e, Total Momentum: %.6e(Linear), %.6e(Angular)\n", E0, P0.mag(), L0.mag());
 	
 	double dt = 75.0;
+	sys.dt = dt;
 	int stepTotal = static_cast<int>(std::ceil(60*constants::sec_day / dt));
 	int stepsPerDay = static_cast<int>(std::round(constants::sec_day / dt));
 	
 	int step = 0;
 	Integrator I = yoshida4;
 	while(step < stepTotal) {
-		std::vector<BodyState> next = I(sys, sys.getStates(), dt);
-		sys.setStates(next, step, dt);
+		std::vector<BodyState> next = I(sys, sys.getStates(), sys.dt);
+		sys.setStates(next);
 		
 		if((step + 1) % stepsPerDay == 0) {
 			double E = totalEnergy(sys, sys.getStates());

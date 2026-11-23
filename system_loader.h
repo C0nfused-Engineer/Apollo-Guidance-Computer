@@ -44,7 +44,7 @@ inline SolarSystem buildFromFile(std::string loadPath) {
 			
 			sys.addBody(info, state);
 		} else if(key == "epoch") {
-			sys.epoch = TDBFromGregorian(std::stoi(tokens[1]), std::stoi(tokens[2]), std::stoi(tokens[3]), std::stoi(tokens[4]), std::stoi(tokens[5]), std::stod(tokens[6]));
+			sys.epoch0 = TDBFromGregorian(std::stoi(tokens[1]), std::stoi(tokens[2]), std::stoi(tokens[3]), std::stoi(tokens[4]), std::stoi(tokens[5]), std::stod(tokens[6]));
 		} else if(key == "name") {
 			info.name = tokens[1];
 		} else if(key == "naifId") {

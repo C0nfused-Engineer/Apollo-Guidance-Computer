@@ -5,7 +5,7 @@
 // Moons: Moon, Phobos, Deimos, Europa, Io, Ganymede, Callisto
 // Units: km, s | Frame: ICRF | Center: SSB
 
-epoch 2000 1 1 12 00 00
+epoch0 2000 1 1 12 00 00
 //{
 	//name NAME
 	//naifId ID

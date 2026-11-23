@@ -105,7 +105,9 @@ struct SolarSystem {
 		std::unordered_map<int, int> lookup;
 	
 	public:
-		double epoch = 0.0; // seconds since J2000(TDB), s
+		double epoch0 = 0.0; // seconds since J2000(TDB), s
+		long long step = 0;
+		double dt = 0;
 		
 		int addBody(std::string n, int nId, double mu, double r, int pId) {
 			int idx = static_cast<int>(bodyInfos.size());
@@ -168,14 +170,18 @@ struct SolarSystem {
 			return bodyStates;
 		}
 		
-		void setStates(const std::vector<BodyState>& s, int steps, double deltaTime) {
+		void setStates(const std::vector<BodyState>& s) {
 			if(s.size() != bodyStates.size()) throw std::invalid_argument("size mismatch");
 			bodyStates = s;
-			epoch = epoch + steps * deltaTime;
+			step++;
 		}
 		
 		const BodyState& getState(int idx) const {
 			return bodyStates.at(idx);
+		}
+		
+		double currentTime() const {
+			return epoch0 + step * dt;
 		}
 		
 		void setState(int idx, const BodyState& state) {
