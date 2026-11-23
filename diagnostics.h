@@ -27,7 +27,23 @@ inline double totalEnergy(const SolarSystem& s, const std::vector<BodyState>& st
 		}
 	}
 	
-	return (KE + PE) / constants::G;
+	double PEj2 = 0;
+	for(size_t i = 0; i < states.size(); i++) {
+		const BodyState& body = states[i];
+		const BodyInfo& bodyI = s.getInfo(static_cast<int>(i)); 
+		if(bodyI.parentIndex != -1 && s.getInfo(bodyI.parentIndex).j2 != -1) {
+			const BodyState& parent = states[bodyI.parentIndex];
+			const BodyInfo& parentI = s.getInfo(bodyI.parentIndex);
+			Vec3 r = body.position - parent.position;
+			double r2 = r.dot(r);
+			Vec3 rUnit = r.normal();
+			double sinLat = rUnit.dot(parentI.poleVec);
+			
+			PEj2 += (bodyI.mu*parentI.j2Coefficient*(3*sinLat*sinLat - 1))/(3*r2*r.mag());
+		}
+	}
+	
+	return (KE + PE + PEj2) / constants::G;
 }
 
 inline Vec3 totalLinearMomentum(const SolarSystem& s, const std::vector<BodyState>& states) {
