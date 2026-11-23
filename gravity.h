@@ -2,8 +2,8 @@
 #ifndef GRAVITY_H
 #define GRAVITY_H
 
-#include <cassert>
 #include <stdexcept>
+#include <cmath>
 #include "solar_system.h"
 
 inline std::vector<BodyState> gravitation(const SolarSystem& s, const std::vector<BodyState>& state) {
@@ -47,7 +47,7 @@ inline std::vector<BodyState> gravitation(const SolarSystem& s, const std::vecto
 			
 			Vec3 aJ2 = -(parentI.j2Coefficient/(r2*r2))*((1 - 5*sinLat*sinLat)*rUnit + 2*sinLat*parentI.poleVec);
 			
-			deriv[static_cast<int>(i)].velocity += aJ2;
+			deriv[i].velocity += aJ2;
 			deriv[bodyI.parentIndex].velocity -= (bodyI.mu/parentI.mu)*aJ2;
 		}
 	}

@@ -5,6 +5,8 @@
 #include <sstream>
 #include <string>
 #include <fstream>
+#include <stdexcept>
+#include "constants.h"
 #include "solar_system.h"
 #include "sim_time.h"
 
@@ -16,8 +18,8 @@ inline std::vector<std::string> splitLine(const std::string& s) {
 	return out;
 }
 
-inline SolarSystem buildFromFile(std::string loadPath) {
-	std::fstream file(loadPath);
+inline SolarSystem buildFromFile(const std::string& loadPath) {
+	std::ifstream file(loadPath);
 	if(!file.is_open()) {
 		throw std::runtime_error("cannot open system file");
 	}
@@ -38,12 +40,18 @@ inline SolarSystem buildFromFile(std::string loadPath) {
 			info = {};
 			state = {};
 		} else if(key == "}") {
+			if(info.name.isEmpty() || info.naifId == -1 || std::isnan(info.mu)) {
+				throw std::runtime_error("malformed fields in system file");
+			}
 			if(info.j2 != -1 && info.referenceRadius != -1) {
 				info.j2Coefficient = (3.0/2.0)*info.j2*info.mu*info.referenceRadius*info.referenceRadius;
 			}
 			
 			sys.addBody(info, state);
-		} else if(key == "epoch") {
+		} else if(key == "epoch0") {
+			if(tokens.size() < 7) {
+				throw std::runtime_error("epoch0 line does not contain enough tokens")
+			}
 			sys.epoch0 = TDBFromGregorian(std::stoi(tokens[1]), std::stoi(tokens[2]), std::stoi(tokens[3]), std::stoi(tokens[4]), std::stoi(tokens[5]), std::stod(tokens[6]));
 		} else if(key == "name") {
 			info.name = tokens[1];
@@ -66,7 +74,7 @@ inline SolarSystem buildFromFile(std::string loadPath) {
 			double RA = std::stod(tokens[1]) * constants::deg_to_rad;
 			double DEC = std::stod(tokens[2]) * constants::deg_to_rad;
 			
-			info.poleVec = Vec3(cos(DEC)*cos(RA), cos(DEC)*sin(RA), sin(DEC));
+			info.poleVec = Vec3(std::cos(DEC)*std::cos(RA), std::cos(DEC)*std::sin(RA), std::sin(DEC));
 		} else if(key == "j2") {
 			info.j2 = std::stod(tokens[1]);
 		} else if(key == "refrad") {
@@ -81,6 +89,8 @@ inline SolarSystem buildFromFile(std::string loadPath) {
 				throw std::runtime_error("velocity line does not contain 3 entries");
 			}
 			state.velocity = Vec3(std::stod(tokens[1]), std::stod(tokens[2]), std::stod(tokens[3])) * 1e3;
+		} else {
+			throw std::runtime_error("unknown token detected");
 		}
 	}
 	

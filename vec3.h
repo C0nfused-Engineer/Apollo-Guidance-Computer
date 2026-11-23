@@ -1,4 +1,4 @@
-// vector3
+// vec3.h
 #ifndef VEC3_H
 #define VEC3_H
 
@@ -9,7 +9,7 @@ struct Vec3 {
 	public:
 		// Constructor
 		Vec3(double x, double y, double z) : _x(x), _y(y), _z(z) {}
-		Vec3() : _x(0.0f), _y(0.0f), _z(0.0f) {}
+		Vec3() : _x(0.0), _y(0.0), _z(0.0) {}
 		
 		// Direct Access
 		double x() const { return _x; }
@@ -18,7 +18,7 @@ struct Vec3 {
 		
 		// Vector Functions
 		double mag() const {
-			return sqrt((*this).dot(*this));
+			return std::sqrt((*this).dot(*this));
 		}
 		
 		Vec3 normal() const {

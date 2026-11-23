@@ -7,22 +7,6 @@
 #include "solar_system.h"
 #include "gravity.h"
 
-inline std::vector<BodyState> eulerIntegrator(const SolarSystem& sol, const std::vector<BodyState>& states, double dt) {
-	std::vector<BodyState> deriv = gravitation(sol, states);
-	
-	// euler equation x2 = x1 + v*dt, v2 = v1 + a*dt
-	return states + deriv*dt;
-}
-
-inline std::vector<BodyState> rk4Integrator(const SolarSystem& sol, const std::vector<BodyState>& states, double dt) {
-	std::vector<BodyState> k1 = gravitation(sol, states);
-	std::vector<BodyState> k2 = gravitation(sol, (states + 0.5*dt*k1));
-	std::vector<BodyState> k3 = gravitation(sol, (states + 0.5*dt*k2));
-	std::vector<BodyState> k4 = gravitation(sol, (states + dt*k3));
-	
-	return states + (dt/6.0)*(k1 + 2*k2 + 2*k3 + k4);
-}
-
 inline void drift(std::vector<BodyState>& s, double dt) {
 	for(auto& state : s) {
 		state.position += dt*state.velocity;
@@ -52,7 +36,7 @@ inline std::vector<BodyState> lfDKDIntegrator(const SolarSystem& sol, const std:
 }
 
 inline std::vector<BodyState> yoshida4(const SolarSystem& sol, const std::vector<BodyState>& state, double dt) {
-	double c = std::cbrt(2.0);
+	static const double c = std::cbrt(2.0);
 	double w1 = 1.0/(2.0-c);
 	double w0 = -c/(2.0-c);
 	

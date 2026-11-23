@@ -13,7 +13,7 @@ namespace constants {
 	constexpr double sec_year = 31557600.0; // s
 	constexpr double rad_to_deg = 180.0/pi; // radians -> degree
 	constexpr double deg_to_rad = pi/180.0; // degree -> radians
-	constexpr double J2000 = 2451545.0; // Days before Jan 1, 2000 12:00
+	constexpr double J2000 = 2451545.0; // Julian Date of J2000 (2000-01-01 12:00 TDB)
 	
 	
 	// Rocketry Constants

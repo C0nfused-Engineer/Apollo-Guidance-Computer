@@ -25,8 +25,8 @@ struct BodyInfo {
 };
 
 struct BodyState {
-	Vec3 position; // holds position in state, and velocity in derivitive
-	Vec3 velocity; // holds velocity in state, and acceleration in derivitive
+	Vec3 position; // holds position in state, and velocity in derivative
+	Vec3 velocity; // holds velocity in state, and acceleration in derivative
 	
 	BodyState operator+(const BodyState& b) const {
 		return BodyState{position + b.position, velocity + b.velocity};
@@ -60,43 +60,6 @@ struct BodyState {
 	}
 };
 
-inline BodyState operator*(double lhs, const BodyState& rhs) {
-	return rhs * lhs;
-}
-
-inline std::vector<BodyState> operator*(double lhs, std::vector<BodyState> rhs) {
-	for(auto& s : rhs) {
-		s *= lhs;
-	}
-	
-	return rhs;
-}
-
-inline std::vector<BodyState> operator*(std::vector<BodyState> lhs, double rhs) {
-	return rhs * lhs;
-}
-
-inline std::vector<BodyState> operator+(std::vector<BodyState> lhs, const std::vector<BodyState>& rhs) {
-	if(lhs.size() != rhs.size()) throw std::invalid_argument("state array sizes not compatible");
-	
-	for(size_t i = 0; i < lhs.size(); i++) {
-		lhs[i] += rhs[i];
-	}
-	
-	return lhs;
-}
-
-inline std::vector<BodyState> operator-(std::vector<BodyState> lhs, const std::vector<BodyState>& rhs) {
-	if(lhs.size() != rhs.size()) throw std::invalid_argument("state array sizes not compatible");
-	
-	for(size_t i = 0; i < lhs.size(); i++) {
-		lhs[i] -= rhs[i];
-	}
-	
-	return lhs;
-}
-
-
 struct SolarSystem {
 	private:
 		std::vector<BodyInfo> bodyInfos;
@@ -108,23 +71,6 @@ struct SolarSystem {
 		double epoch0 = 0.0; // seconds since J2000(TDB), s
 		long long step = 0;
 		double dt = 0;
-		
-		int addBody(std::string n, int nId, double mu, double r, int pId) {
-			int idx = static_cast<int>(bodyInfos.size());
-			if(lookup.find(nId) != lookup.end()) {
-				throw std::invalid_argument("body with same naifId already exists");
-			}
-			
-			if(pId != noParent && !(pId >= 0 && pId < idx)) {
-				throw std::invalid_argument("parent body does not yet exist");
-			}
-			
-			lookup.emplace(nId, idx);
-			
-			bodyInfos.emplace_back(BodyInfo{std::move(n), nId, mu, r, pId, Vec3()});
-			bodyStates.emplace_back(BodyState{Vec3(), Vec3()});
-			return idx;
-		}
 		
 		int addBody(BodyInfo info, BodyState state) {
 			int idx = static_cast<int>(bodyInfos.size());
@@ -182,10 +128,6 @@ struct SolarSystem {
 		
 		double currentTime() const {
 			return epoch0 + step * dt;
-		}
-		
-		void setState(int idx, const BodyState& state) {
-			bodyStates.at(idx) = state;
 		}
 };
 
