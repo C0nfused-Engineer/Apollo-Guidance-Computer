@@ -33,6 +33,25 @@ inline std::vector<BodyState> gravitation(const SolarSystem& s, const std::vecto
 		}
 	}
 
+	// J2 Acceleration
+	for(size_t i = 0; i < n; i++) {
+		const BodyState& body = state[i];
+		const BodyInfo& bodyI = s.getInfo(static_cast<int>(i)); 
+		if(bodyI.parentIndex != -1 && s.getInfo(bodyI.parentIndex).j2 != -1) {
+			const BodyState& parent = state[bodyI.parentIndex];
+			const BodyInfo& parentI = s.getInfo(bodyI.parentIndex);
+			Vec3 r = body.position - parent.position;
+			double r2 = r.dot(r);
+			Vec3 rUnit = r.normal();
+			double sinLat = rUnit.dot(parentI.poleVec);
+			
+			Vec3 aJ2 = -(parentI.j2Coefficient/(r2*r2))*((1 - 5*sinLat*sinLat)*rUnit + 2*sinLat*parentI.poleVec);
+			
+			deriv[static_cast<int>(i)].velocity += aJ2;
+			deriv[bodyI.parentIndex].velocity -= (bodyI.mu/parentI.mu)*aJ2;
+		}
+	}
+
 	return deriv;
 }
 

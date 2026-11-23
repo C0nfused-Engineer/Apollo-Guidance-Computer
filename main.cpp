@@ -16,10 +16,10 @@ using Integrator = std::vector<BodyState> (*)(const SolarSystem&, const std::vec
 int main(int /*argc*/, char* /*argv*/[]) {
 	SolarSystem sys = buildFromFile("j2000.sys");
 
-	for(int i = 0; i < sys.size(); i++) {
-		auto info = sys.getInfo(i);
+	for(size_t i = 0; i < sys.size(); i++) {
+		auto info = sys.getInfo(static_cast<int>(i));
 		
-		std::printf("Body %i: %s | mu: %f naifID: %i r: %f pIdx: %i\n", i, info.name.c_str(), info.mu, info.naifId, info.radius, info.parentIndex);
+		std::printf("Body %i: %s | mu: %f naifID: %i r: %f pIdx: %i\n", static_cast<int>(i), info.name.c_str(), info.mu, info.naifId, info.radius, info.parentIndex);
 	}
 
 	double E0 = totalEnergy(sys, sys.getStates());

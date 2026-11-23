@@ -38,6 +38,10 @@ inline SolarSystem buildFromFile(std::string loadPath) {
 			info = {};
 			state = {};
 		} else if(key == "}") {
+			if(info.j2 != -1 && info.referenceRadius != -1) {
+				info.j2Coefficient = (3.0/2.0)*info.j2*info.mu*info.referenceRadius*info.referenceRadius;
+			}
+			
 			sys.addBody(info, state);
 		} else if(key == "epoch") {
 			sys.epoch = TDBFromGregorian(std::stoi(tokens[1]), std::stoi(tokens[2]), std::stoi(tokens[3]), std::stoi(tokens[4]), std::stoi(tokens[5]), std::stod(tokens[6]));
@@ -59,14 +63,14 @@ inline SolarSystem buildFromFile(std::string loadPath) {
 			if(tokens.size() < 3) {
 				throw std::runtime_error("pole line does not contain 2 entries");
 			}
-			double RA = std::stod(tokens[1]);
-			double DEC = std::stod(tokens[2]);
+			double RA = std::stod(tokens[1]) * constants::deg_to_rad;
+			double DEC = std::stod(tokens[2]) * constants::deg_to_rad;
 			
 			info.poleVec = Vec3(cos(DEC)*cos(RA), cos(DEC)*sin(RA), sin(DEC));
 		} else if(key == "j2") {
 			info.j2 = std::stod(tokens[1]);
 		} else if(key == "refrad") {
-			info.referenceRadius = std::stod(tokens[1]);
+			info.referenceRadius = std::stod(tokens[1]) * 1e3;
 		} else if(key == "position") {
 			if(tokens.size() < 4) {
 				throw std::runtime_error("position line does not contain 3 entries");
@@ -78,10 +82,6 @@ inline SolarSystem buildFromFile(std::string loadPath) {
 			}
 			state.velocity = Vec3(std::stod(tokens[1]), std::stod(tokens[2]), std::stod(tokens[3])) * 1e3;
 		}
-	}
-	
-	if(info.j2 != -1 && info.referenceRadius != -1) {
-		info.j2Coefficient = (3.0/2.0)*info.j2*info.mu*info.referenceRadius*info.referenceRadius;
 	}
 	
 	return sys;

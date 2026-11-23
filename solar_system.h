@@ -19,7 +19,7 @@ struct BodyInfo {
 	double radius = std::numeric_limits<double>::quiet_NaN(); // mean, m
 	int parentIndex = noParent;
 	Vec3 poleVec;
-	double j2Constant = -1;
+	double j2Coefficient = -1;
 	double j2 = -1;
 	double referenceRadius = -1;
 };
@@ -119,7 +119,7 @@ struct SolarSystem {
 			
 			lookup.emplace(nId, idx);
 			
-			bodyInfos.emplace_back(BodyInfo{std::move(n), nId, mu, r, pId});
+			bodyInfos.emplace_back(BodyInfo{std::move(n), nId, mu, r, pId, Vec3()});
 			bodyStates.emplace_back(BodyState{Vec3(), Vec3()});
 			return idx;
 		}
