@@ -40,7 +40,7 @@ inline SolarSystem buildFromFile(const std::string& loadPath) {
 			info = {};
 			state = {};
 		} else if(key == "}") {
-			if(info.name.isEmpty() || info.naifId == -1 || std::isnan(info.mu)) {
+			if(info.name.empty() || info.naifId == -1 || std::isnan(info.mu)) {
 				throw std::runtime_error("malformed fields in system file");
 			}
 			if(info.j2 != -1 && info.referenceRadius != -1) {
@@ -50,7 +50,7 @@ inline SolarSystem buildFromFile(const std::string& loadPath) {
 			sys.addBody(info, state);
 		} else if(key == "epoch0") {
 			if(tokens.size() < 7) {
-				throw std::runtime_error("epoch0 line does not contain enough tokens")
+				throw std::runtime_error("epoch0 line does not contain enough tokens");
 			}
 			sys.epoch0 = TDBFromGregorian(std::stoi(tokens[1]), std::stoi(tokens[2]), std::stoi(tokens[3]), std::stoi(tokens[4]), std::stoi(tokens[5]), std::stod(tokens[6]));
 		} else if(key == "name") {
@@ -63,7 +63,7 @@ inline SolarSystem buildFromFile(const std::string& loadPath) {
 			info.radius = std::stod(tokens[1]) * 1e3;
 		} else if(key == "parent") {
 			if(std::stoi(tokens[1]) == -1) {
-				info.parentIndex = -1;
+				info.parentIndex = noParent;
 			} else {
 				info.parentIndex = sys.indexOf(std::stoi(tokens[1]));
 			}

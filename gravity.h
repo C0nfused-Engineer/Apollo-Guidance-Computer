@@ -37,7 +37,7 @@ inline std::vector<BodyState> gravitation(const SolarSystem& s, const std::vecto
 	for(size_t i = 0; i < n; i++) {
 		const BodyState& body = state[i];
 		const BodyInfo& bodyI = s.getInfo(static_cast<int>(i)); 
-		if(bodyI.parentIndex != -1 && s.getInfo(bodyI.parentIndex).j2 != -1) {
+		if(bodyI.parentIndex != noParent && s.getInfo(bodyI.parentIndex).j2 != -1) {
 			const BodyState& parent = state[bodyI.parentIndex];
 			const BodyInfo& parentI = s.getInfo(bodyI.parentIndex);
 			Vec3 r = body.position - parent.position;

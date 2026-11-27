@@ -7,13 +7,13 @@
 struct Sample {
 	Vec3 pos;
 	Vec3 vel;
-}
+};
 
 struct Track {
 	std::vector<Sample> samples;
 	int stride;
 	long long firstStep;
-}
+};
 
 struct Rails {
 	SolarSystem sys;
@@ -21,6 +21,6 @@ struct Rails {
 	double t0;
 	long long headStep;
 	std::vector<Track> tracks;
-}
+};
 
 #endif
