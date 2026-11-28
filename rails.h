@@ -3,6 +3,10 @@
 #define RAILS_H
 
 #include <vector>
+#include <utility>
+#include "vec3.h"
+#include "solar_system.h"
+#include "integrators.h"
 
 struct Sample {
 	Vec3 pos;
@@ -11,16 +15,17 @@ struct Sample {
 
 struct Track {
 	std::vector<Sample> samples;
-	int stride;
-	long long firstStep;
+	int stride = 0;
+	long long firstStep = 0;
 };
 
 struct Rails {
 	SolarSystem sys;
-	double dt;
-	double t0;
-	long long headStep;
+	// Read dt from sys
+	// Read t0 from sys
 	std::vector<Track> tracks;
+	
+	Rails(SolarSystem s) : sys(std::move(s)) {}
 };
 
 #endif
