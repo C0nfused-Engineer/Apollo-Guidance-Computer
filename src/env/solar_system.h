@@ -8,7 +8,7 @@
 #include <limits>
 #include <stdexcept>
 #include <utility>
-#include "vec3.h"
+#include "core/vec3.h"
 
 constexpr int noParent = -1;
 
@@ -116,7 +116,7 @@ struct SolarSystem {
 			return bodyStates;
 		}
 		
-		void setStates(const std::vector<BodyState>& s, long long stp) {
+		void setStates(const std::vector<BodyState>& s, long long stp = 1) {
 			if(s.size() != bodyStates.size()) throw std::invalid_argument("size mismatch");
 			bodyStates = s;
 			step += stp;
@@ -127,7 +127,7 @@ struct SolarSystem {
 		}
 		
 		double currentTime() const {
-			return epoch0 + step * dt;
+			return epoch0 + static_cast<double>(step) * dt;
 		}
 };
 

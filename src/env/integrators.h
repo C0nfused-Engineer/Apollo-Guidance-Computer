@@ -4,8 +4,8 @@
 
 #include <vector>
 #include <cmath>
-#include "solar_system.h"
-#include "gravity.h"
+#include "env/solar_system.h"
+#include "env/gravity.h"
 
 inline void drift(std::vector<BodyState>& s, double dt) {
 	for(auto& state : s) {

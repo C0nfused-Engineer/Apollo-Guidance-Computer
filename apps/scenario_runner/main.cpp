@@ -1,12 +1,12 @@
 // Apollo Guidance Computer: Aerospace Engineering Simulation
 #include <iostream>
-#include "constants.h"
-#include "vec3.h"
-#include "solar_system.h"
-#include "system_loader.h"
-#include "gravity.h"
-#include "diagnostics.h"
-#include "integrators.h"
+#include "core/constants.h"
+#include "core/vec3.h"
+#include "env/solar_system.h"
+#include "env/system_loader.h"
+#include "env/gravity.h"
+#include "env/diagnostics.h"
+#include "env/integrators.h"
 
 #include <cmath>
 #include <cstdio>
@@ -14,7 +14,7 @@
 using Integrator = std::vector<BodyState> (*)(const SolarSystem&, const std::vector<BodyState>&, double);
 
 int main(int /*argc*/, char* /*argv*/[]) {
-	SolarSystem sys = buildFromFile("j2000.sys");
+	SolarSystem sys = buildFromFile("data/systems/j2000.sys");
 
 	for(size_t i = 0; i < sys.size(); i++) {
 		auto info = sys.getInfo(static_cast<int>(i));

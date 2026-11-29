@@ -3,7 +3,7 @@
 #define SIM_TIME_H
 
 #include <cstdint>
-#include "constants.h"
+#include "core/constants.h"
 
 struct timeStamp {
 	int year, month, day, hr, min;
@@ -47,7 +47,7 @@ inline double TDBFromGregorian(int year, int month, int day, int hr, int min, do
 	
 	days += day - 1;
 	
-	return days * constants::sec_day + sec + hr * 3600 + min * 60 -  43200;
+	return static_cast<double>(days) * constants::sec_day + sec + hr * 3600 + min * 60 -  43200;
 }
 
 #endif

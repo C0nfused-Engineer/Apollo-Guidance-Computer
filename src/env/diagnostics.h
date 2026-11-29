@@ -5,9 +5,9 @@
 #include <stdexcept>
 #include <vector>
 #include <cmath>
-#include "solar_system.h"
-#include "constants.h"
-#include "vec3.h"
+#include "env/solar_system.h"
+#include "core/constants.h"
+#include "core/vec3.h"
 
 inline double totalEnergy(const SolarSystem& s, const std::vector<BodyState>& states) {
 	if(states.size() != s.size()) throw std::invalid_argument("state vector size mismatch");

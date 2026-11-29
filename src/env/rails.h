@@ -4,9 +4,9 @@
 
 #include <vector>
 #include <utility>
-#include "vec3.h"
-#include "solar_system.h"
-#include "integrators.h"
+#include "core/vec3.h"
+#include "env/solar_system.h"
+#include "env/integrators.h"
 
 struct Sample {
 	Vec3 pos;

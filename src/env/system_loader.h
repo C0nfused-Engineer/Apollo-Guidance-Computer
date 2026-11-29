@@ -6,9 +6,9 @@
 #include <string>
 #include <fstream>
 #include <stdexcept>
-#include "constants.h"
-#include "solar_system.h"
-#include "sim_time.h"
+#include "core/constants.h"
+#include "env/solar_system.h"
+#include "core/sim_time.h"
 
 inline std::vector<std::string> splitLine(const std::string& s) {
 	std::istringstream iss(s);

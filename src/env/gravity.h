@@ -4,7 +4,7 @@
 
 #include <stdexcept>
 #include <cmath>
-#include "solar_system.h"
+#include "env/solar_system.h"
 
 inline std::vector<BodyState> gravitation(const SolarSystem& s, const std::vector<BodyState>& state) {
 	const size_t n = state.size();
