@@ -7,6 +7,7 @@
 #include "core/vec3.h"
 #include "env/solar_system.h"
 #include "env/integrators.h"
+#include "core/constants.h"
 
 struct Sample {
 	Vec3 pos;
@@ -19,13 +20,21 @@ struct Track {
 	long long firstStep = 0;
 };
 
-struct Rails {
+struct Rail {
 	SolarSystem sys;
-	// Read dt from sys
-	// Read t0 from sys
 	std::vector<Track> tracks;
 	
-	Rails(SolarSystem s) : sys(std::move(s)) {}
+	long long stepsAhead;
+	long long stepsBehind;
+	
+	explicit Rail(SolarSystem s) : sys(std::move(s)) {
+		if(s.dt <= 0) {
+			throw std::invalid_argument("must set system dt before generating rails");
+		}
+		
+		stepsAhead = 2 * std::llround(constants::julian_sec_year / s.dt);
+		stepsBehind = -1 * std::llround(constants::julian_sec_year / s.dt);
+	}
 };
 
 #endif

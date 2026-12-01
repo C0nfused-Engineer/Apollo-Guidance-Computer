@@ -26,8 +26,6 @@ TEST(nbody_60day_drift) {
 	const double Le = angMomentError(totalAngularMomentum(s, s.getStates()), L0);
 	const double Pe = linMomentError(totalLinearMomentum(s, s.getStates()), P0, s, s.getStates());
 	
-	std::printf("    energy %.3e  ang mom %.3e  lin mom %.3e\n", Ee, Le, Pe);
-
 	CHECK(Ee < 1e-12);
 	CHECK(Le < 1e-10);
 	CHECK(Pe < 1e-12);
