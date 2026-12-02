@@ -234,6 +234,14 @@ epoch0 YEAR MONTH DAY HOUR MIN SEC
 }
 ```
 
+## Use of AI
+
+Claude (Anthropic) has been used on this project in a support role only: for
+research, for discussing design and implementation approaches, and for
+documentation such as this README. All simulation source code under `src/`,
+`apps/` and `tests/` was written by the author. The one exception is the build
+tooling: the `Makefile` was written by Claude.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
