@@ -55,13 +55,11 @@ next phase starts.
 - [x] Solar system loader (`.sys` data file, NASA Horizons units converted to SI)
 - [x] Calendar date → TDB seconds since J2000
 - [x] J2 oblateness, with an equal and opposite reaction on the parent body
+- [x] Validation against JPL Horizons
 - [ ] Time system: inverse conversion (TDB seconds → date), date-based run end times
 - [ ] Loader hardening: line-numbered errors, token-count and required-field checks
-- [ ] Swap Saturn, Uranus and Neptune to their system barycenters until their moons are added
-- [ ] Validation against JPL Horizons (planets over decades; Phobos and Io with J2)
 - [ ] Planetary rails: precomputed rolling window, 1 year behind and 2 years
       ahead of sim time, with Hermite interpolation between samples
-- [ ] Analytic Kepler propagator (reference oracle) and CSV output for plotting
 
 **Milestone:** a command-line tool that loads the solar system from a file,
 propagates it, and reports conservation error and position error against
@@ -144,8 +142,9 @@ Contracts, budget, and a tech tree that gates materials and geometry options.
 
 ## Current state
 
-The project is in **Phase 0**. The N-body core works and is tested, and
-the next pieces are the time system, Horizons validation and planetary rails.
+The project is in **Phase 0**. The N-body core works, is tested, and has been
+validated against JPL Horizons. The remaining pieces are the time system,
+loader hardening and planetary rails.
 
 **Solar system.** `data/systems/j2000.sys` defines 19 bodies at the J2000 epoch
 (2000-01-01 12:00 TDB), in the ICRF frame centered on the solar system
