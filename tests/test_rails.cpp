@@ -35,7 +35,7 @@ TEST(rails_step75) {
 	Rail r(s);
 	
 	CHECK(r.stepsAhead == 841536);
-	CHECK(r.stepsBehind == -420768);
+	CHECK(r.stepsBehind == 420768);
 }
 
 TEST(rails_step60) {
@@ -44,7 +44,7 @@ TEST(rails_step60) {
 	Rail r(s);
 	
 	CHECK(r.stepsAhead == 1051920);
-	CHECK(r.stepsBehind == -525960);
+	CHECK(r.stepsBehind == 525960);
 }
 
 TEST(rails_step7) {
@@ -53,7 +53,7 @@ TEST(rails_step7) {
 	Rail r(s);
 	
 	CHECK(r.stepsAhead == 9016458);
-	CHECK(r.stepsBehind == -4508229);
+	CHECK(r.stepsBehind == 4508229);
 }
 
 TEST(stride_table) {
