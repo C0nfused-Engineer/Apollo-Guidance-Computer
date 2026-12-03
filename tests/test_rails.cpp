@@ -55,3 +55,10 @@ TEST(rails_step7) {
 	CHECK(r.stepsAhead == 9016458);
 	CHECK(r.stepsBehind == -4508229);
 }
+
+TEST(stride_table) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	s.dt = 75.0;
+	
+	std::vector<int> stride = calculateStride(&s, 1.0);
+}

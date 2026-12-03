@@ -4,6 +4,8 @@
 
 #include <vector>
 #include <utility>
+#include <stdexcept>
+#include <cmath>
 #include "core/vec3.h"
 #include "env/solar_system.h"
 #include "env/integrators.h"
@@ -24,17 +26,20 @@ struct Rail {
 	SolarSystem sys;
 	std::vector<Track> tracks;
 	
-	long long stepsAhead;
-	long long stepsBehind;
+	long long stepsAhead = 0;
+	long long stepsBehind = 0;
 	
-	explicit Rail(SolarSystem s) : sys(std::move(s)) {
-		if(s.dt <= 0) {
+	explicit Rail(SolarSystem s) {
+		sys = std::move(s);
+		if(sys.dt <= 0) {
 			throw std::invalid_argument("must set system dt before generating rails");
 		}
 		
-		stepsAhead = 2 * std::llround(constants::julian_sec_year / s.dt);
-		stepsBehind = -1 * std::llround(constants::julian_sec_year / s.dt);
+		stepsAhead = 2 * std::llround(constants::julian_sec_year / sys.dt);
+		stepsBehind = 1 * std::llround(constants::julian_sec_year / sys.dt);
 	}
 };
+
+std::vector<int> calculateStride(SolarSystem s, double epsilon, int maxStride = 1024);
 
 #endif

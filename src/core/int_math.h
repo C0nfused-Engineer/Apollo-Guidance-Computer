@@ -19,7 +19,7 @@ inline long long floorDiv(long long numerator, long long denominator) {
 }
 
 inline long long floorMod(long long numerator, long long denominator) {
-	if(denominator == 0) {
+	if(denominator <= 0) {
 		throw std::invalid_argument("divide by 0");
 	}
 	

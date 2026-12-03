@@ -112,6 +112,10 @@ struct SolarSystem {
 			return bodyInfos.at(idx);
 		}
 		
+		const std::vector<BodyInfo>& getInfos() const {
+			return bodyStates;
+		}
+		
 		const std::vector<BodyState>& getStates() const {
 			return bodyStates;
 		}
