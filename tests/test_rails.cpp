@@ -62,23 +62,57 @@ TEST(stride_table) {
 	
 	std::vector<int> stride = calculateStride(s, 1.0);
 	
-	CHECK(stride[s.indexOf(401)] = 4);
-	CHECK(stride[s.indexOf(402)] = 8);
-	CHECK(stride[s.indexOf(501)] = 8);
-	CHECK(stride[s.indexOf(502)] = 16);
-	CHECK(stride[s.indexOf(503)] = 32);
-	CHECK(stride[s.indexOf(504)] = 64);
-	CHECK(stride[s.indexOf(199)] = 64);
-	CHECK(stride[s.indexOf(599)] = 64);
-	CHECK(stride[s.indexOf(301)] = 128);
-	CHECK(stride[s.indexOf(399)] = 256);
-	CHECK(stride[s.indexOf(299)] = 256);
-	CHECK(stride[s.indexOf(499)] = 256);
-	CHECK(stride[s.indexOf(10)] = 1024);
-	CHECK(stride[s.indexOf(699)] = 1024);
-	CHECK(stride[s.indexOf(799)] = 1024);
-	CHECK(stride[s.indexOf(899)] = 1024);
-	CHECK(stride[s.indexOf(2000001)] = 1024);
-	CHECK(stride[s.indexOf(2000002)] = 1024);
-	CHECK(stride[s.indexOf(2000004)] = 1024);
+	CHECK(stride[s.indexOf(401)] == 4);
+	CHECK(stride[s.indexOf(402)] == 8);
+	CHECK(stride[s.indexOf(501)] == 8);
+	CHECK(stride[s.indexOf(502)] == 16);
+	CHECK(stride[s.indexOf(503)] == 32);
+	CHECK(stride[s.indexOf(504)] == 64);
+	CHECK(stride[s.indexOf(199)] == 64);
+	CHECK(stride[s.indexOf(599)] == 64);
+	CHECK(stride[s.indexOf(301)] == 128);
+	CHECK(stride[s.indexOf(399)] == 256);
+	CHECK(stride[s.indexOf(299)] == 256);
+	CHECK(stride[s.indexOf(499)] == 256);
+	CHECK(stride[s.indexOf(10)] == 1024);
+	CHECK(stride[s.indexOf(699)] == 1024);
+	CHECK(stride[s.indexOf(799)] == 1024);
+	CHECK(stride[s.indexOf(899)] == 1024);
+	CHECK(stride[s.indexOf(2000001)] == 1024);
+	CHECK(stride[s.indexOf(2000002)] == 1024);
+	CHECK(stride[s.indexOf(2000004)] == 1024);
+}
+
+TEST(stride_powers_2) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	s.dt = 75.0;
+	
+	std::vector<int> stride = calculateStride(s, 1.0);
+	
+	for(int st : stride) {
+		bool range = st >= 1 && st <= 1024;
+		int net = st & (st - 1);
+	
+		CHECK(range && net == 0);
+	}
+}
+
+TEST(stride_scale_epsilon) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	s.dt = 75.0;
+	
+	std::vector<int> stride = calculateStride(s, 16.0);
+	
+	CHECK(stride[s.indexOf(401)] == 4 * 2);
+	CHECK(stride[s.indexOf(402)] == 8 * 2);
+	CHECK(stride[s.indexOf(501)] == 8 * 2);
+	CHECK(stride[s.indexOf(502)] == 16 * 2);
+	CHECK(stride[s.indexOf(503)] == 32 * 2);
+	CHECK(stride[s.indexOf(504)] == 64 * 2);
+	CHECK(stride[s.indexOf(199)] == 64 * 2);
+	CHECK(stride[s.indexOf(599)] == 64 * 2);
+	CHECK(stride[s.indexOf(301)] == 128 * 2);
+	CHECK(stride[s.indexOf(399)] == 256 * 2);
+	CHECK(stride[s.indexOf(299)] == 256 * 2);
+	CHECK(stride[s.indexOf(499)] == 256 * 2);
 }

@@ -35,7 +35,7 @@ std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxSt
 		double e = std::sqrt(std::max(1 + (2.0 * E * h * h) / (mu * mu), 0.0));
 		double r_p = a * (1 - e);
 		
-		double demandC = std::pow((h/(r_p*r_p)), 4.0) / r_p;
+		double demandC = std::pow((h/(r_p*r_p)), 4.0) * r_p;
 		if(demandC > demand[i]) {
 			demand[i] = demandC;
 		}
