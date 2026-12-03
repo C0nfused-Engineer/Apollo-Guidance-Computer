@@ -6,7 +6,7 @@
 #include "env/solar_system.h"
 #include "core/vec3.h"
 
-std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxStride = 1024) {
+std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxStride) {
 	if(s.dt <= 0) throw std::invalid_argument("dt undefined");
 	std::vector<double> demand;
 	demand.resize(s.size());
@@ -15,8 +15,8 @@ std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxSt
 	const std::vector<BodyState>& states = s.getStates();
 	
 	for(size_t i = 0; i < states.size(); i++) {
-		if(infos[i].parentId == noParent) continue;
-		int parentIdx = infos[i].parentId;
+		if(infos[i].parentIndex == noParent) continue;
+		int parentIdx = infos[i].parentIndex;
 		
 		// Relative Position and vel
 		Vec3 pos = states[i].position - states[parentIdx].position;

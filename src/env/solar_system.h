@@ -113,7 +113,7 @@ struct SolarSystem {
 		}
 		
 		const std::vector<BodyInfo>& getInfos() const {
-			return bodyStates;
+			return bodyInfos;
 		}
 		
 		const std::vector<BodyState>& getStates() const {

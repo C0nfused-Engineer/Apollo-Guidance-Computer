@@ -40,6 +40,6 @@ struct Rail {
 	}
 };
 
-std::vector<int> calculateStride(SolarSystem s, double epsilon, int maxStride = 1024);
+std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxStride = 1024);
 
 #endif

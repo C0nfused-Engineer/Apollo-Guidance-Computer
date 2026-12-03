@@ -60,5 +60,25 @@ TEST(stride_table) {
 	SolarSystem s = buildFromFile("data/systems/j2000.sys");
 	s.dt = 75.0;
 	
-	std::vector<int> stride = calculateStride(&s, 1.0);
+	std::vector<int> stride = calculateStride(s, 1.0);
+	
+	CHECK(stride[s.indexOf(401)] = 4);
+	CHECK(stride[s.indexOf(402)] = 8);
+	CHECK(stride[s.indexOf(501)] = 8);
+	CHECK(stride[s.indexOf(502)] = 16);
+	CHECK(stride[s.indexOf(503)] = 32);
+	CHECK(stride[s.indexOf(504)] = 64);
+	CHECK(stride[s.indexOf(199)] = 64);
+	CHECK(stride[s.indexOf(599)] = 64);
+	CHECK(stride[s.indexOf(301)] = 128);
+	CHECK(stride[s.indexOf(399)] = 256);
+	CHECK(stride[s.indexOf(299)] = 256);
+	CHECK(stride[s.indexOf(499)] = 256);
+	CHECK(stride[s.indexOf(10)] = 1024);
+	CHECK(stride[s.indexOf(699)] = 1024);
+	CHECK(stride[s.indexOf(799)] = 1024);
+	CHECK(stride[s.indexOf(899)] = 1024);
+	CHECK(stride[s.indexOf(2000001)] = 1024);
+	CHECK(stride[s.indexOf(2000002)] = 1024);
+	CHECK(stride[s.indexOf(2000004)] = 1024);
 }
