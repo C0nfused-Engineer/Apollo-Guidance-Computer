@@ -36,6 +36,33 @@ void Rail::recordStep(long long step, const std::vector<BodyState>& states) {
 	}
 }
 
+void Rail::build(long long start, const std::vector<BodyState>& startState) {
+	if(startState.size() != sys.size()) throw std::invalid_argument("state system size mismatch");
+	for(auto& t : tracks) {
+		t.reset();
+	}
+	
+	sys.step = start;
+	sys.setStates(startState, 0);
+	
+	recordStep(start, startState);
+	
+	std::vector<BodyState> local = startState;
+	long long current = start;
+	while(current > (start - stepsBehind)) {
+		local = yoshida4(sys, local, -sys.dt);
+		current--;
+		
+		recordStep(current, local);
+	}
+	
+	while(sys.step < (stepsAhead + start)) {
+		sys.setStates(yoshida4(sys, sys.getStates(), sys.dt));
+		
+		recordStep(sys.step, sys.getStates());
+	}
+}
+
 std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxStride) {
 	if(s.dt <= 0) throw std::invalid_argument("dt undefined");
 	std::vector<double> demand;

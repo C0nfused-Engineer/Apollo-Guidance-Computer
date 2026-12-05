@@ -88,6 +88,7 @@ struct Rail {
 	explicit Rail(SolarSystem s);
 	
 	void recordStep(long long step, const std::vector<BodyState>& states);
+	void build(long long start, const std::vector<BodyState>& startState);
 };
 
 std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxStride = 1024);

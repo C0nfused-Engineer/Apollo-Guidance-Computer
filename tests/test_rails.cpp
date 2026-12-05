@@ -384,3 +384,132 @@ TEST(record_size_mismatch_throws) {
 	
 	CHECK(thrown);
 }
+
+// One J2000 rail built from start 0, shared by every test that only reads it.
+// Built the first time a test asks for it, so the build happens once per run.
+static Rail& j2000Rail() {
+	static Rail r = [] {
+		SolarSystem s = buildFromFile("data/systems/j2000.sys");
+		s.dt = 75.0;
+		Rail rail(s);
+		rail.build(0, s.getStates());
+		return rail;
+	}();
+	return r;
+}
+ 
+static bool sameVec(const Vec3& a, const Vec3& b) {
+	return a.x() == b.x() && a.y() == b.y() && a.z() == b.z();
+}
+ 
+TEST(build_ranges_start0) {
+	Rail& r = j2000Rail();
+	
+	// The earliest recorded step is the first multiple of the stride at or after
+	// -stepsBehind, so the first sample rounds up: ceil(a / s) == -floorDiv(-a, s)
+	for(const Track& t : r.tracks) {
+		CHECK(t.firstSample == -floorDiv(r.stepsBehind, t.stride));
+		CHECK(t.lastSample == floorDiv(r.stepsAhead, t.stride));
+	}
+	
+	CHECK(r.sys.step == r.stepsAhead);
+}
+ 
+TEST(build_known_ranges) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	Rail& r = j2000Rail();
+	
+	const Track& phobos = r.tracks[s.indexOf(401)];
+	const Track& sun = r.tracks[s.indexOf(10)];
+	
+	CHECK(phobos.firstSample == -105192 && phobos.lastSample == 210384);
+	CHECK(sun.firstSample == -410 && sun.lastSample == 821);
+}
+ 
+TEST(build_start_sample) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	Rail& r = j2000Rail();
+	
+	// Sample 0 of every track is the J2000 state, bit for bit
+	for(size_t i = 0; i < r.tracks.size(); i++) {
+		const Sample& smp = r.tracks[i].get(0);
+		CHECK(sameVec(smp.pos, s.getStates()[i].position));
+		CHECK(sameVec(smp.vel, s.getStates()[i].velocity));
+	}
+}
+ 
+TEST(build_backward_moves) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	Rail& r = j2000Rail();
+	
+	// If the backward pass didn't integrate, every backward sample would equal sample 0
+	for(size_t i = 0; i < r.tracks.size(); i++) {
+		CHECK(r.tracks[i].get(-1).pos.x() != r.tracks[i].get(0).pos.x());
+	}
+	
+	const Track& earth = r.tracks[s.indexOf(399)];
+	CHECK(earth.get(earth.firstSample).pos.x() != earth.get(0).pos.x());
+}
+ 
+TEST(build_forward_moves) {
+	Rail& r = j2000Rail();
+	
+	for(size_t i = 0; i < r.tracks.size(); i++) {
+		CHECK(r.tracks[i].get(1).pos.x() != r.tracks[i].get(0).pos.x());
+	}
+}
+ 
+TEST(build_head_matches_last_sample) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	Rail& r = j2000Rail();
+	
+	// The head (sys) ends on the last step, and every stride divides it here,
+	// so each track's last sample is the head's current state
+	for(size_t i = 0; i < r.tracks.size(); i++) {
+		const Track& t = r.tracks[i];
+		if(floorMod(r.sys.step, t.stride) != 0) continue;
+		CHECK(sameVec(t.get(t.lastSample).pos, r.sys.getStates()[i].position));
+	}
+}
+ 
+TEST(build_start1000_then_rebuild) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	s.dt = 75.0;
+	Rail r(s);
+	
+	// A window centred on step 1000 ends 1000 steps later at both edges
+	r.build(1000, s.getStates());
+	for(const Track& t : r.tracks) {
+		CHECK(t.firstSample == -floorDiv(r.stepsBehind - 1000, t.stride));
+		CHECK(t.lastSample == floorDiv(1000 + r.stepsAhead, t.stride));
+	}
+	CHECK(r.sys.step == 1000 + r.stepsAhead);
+	
+	// Rebuilding the same rail from 0 must match the shared rail exactly:
+	// proves reset clears the old window and the build is deterministic
+	r.build(0, s.getStates());
+	Rail& ref = j2000Rail();
+	for(size_t i = 0; i < r.tracks.size(); i++) {
+		const Track& a = r.tracks[i];
+		const Track& b = ref.tracks[i];
+		CHECK(a.firstSample == b.firstSample && a.lastSample == b.lastSample);
+		CHECK(sameVec(a.get(a.firstSample).pos, b.get(b.firstSample).pos));
+		CHECK(sameVec(a.get(a.lastSample).pos, b.get(b.lastSample).pos));
+	}
+}
+ 
+TEST(build_bad_size_throws) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	s.dt = 75.0;
+	Rail r(s);
+	
+	std::vector<BodyState> wrong(s.size() - 1);
+	bool thrown = false;
+	try {
+		r.build(0, wrong);
+	} catch (const std::invalid_argument& e) {
+		thrown = true;
+	}
+	
+	CHECK(thrown);
+}
