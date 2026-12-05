@@ -72,67 +72,16 @@ struct SolarSystem {
 		long long step = 0;
 		double dt = 0;
 		
-		int addBody(BodyInfo info, BodyState state) {
-			int idx = static_cast<int>(bodyInfos.size());
-			int pId = info.parentIndex;
-			
-			if(lookup.find(info.naifId) != lookup.end()) {
-				throw std::invalid_argument("body with same naifId already exists");
-			}
-			
-			if(pId != noParent && !(pId >= 0 && pId < idx)) {
-				throw std::invalid_argument("parent body does not yet exist");
-			}
-			
-			lookup.emplace(info.naifId, idx);
-			
-			bodyInfos.emplace_back(std::move(info));
-			bodyStates.emplace_back(std::move(state));
-			
-			return idx;
-		}
-		
-		int indexOf(int naifId) const {
-			auto it = lookup.find(naifId);
-			if(it == lookup.end()) throw std::invalid_argument("planet naifId: " + std::to_string(naifId) + " does not exist in lookup");
-			
-			return it->second;
-		}
-		
-		size_t size() const {
-			return bodyStates.size();
-		}
-		
-		bool contains(int naifId) const {
-			auto it = lookup.find(naifId);
-			return it != lookup.end();
-		}
-		
-		const BodyInfo& getInfo(int idx) const {
-			return bodyInfos.at(idx);
-		}
-		
-		const std::vector<BodyInfo>& getInfos() const {
-			return bodyInfos;
-		}
-		
-		const std::vector<BodyState>& getStates() const {
-			return bodyStates;
-		}
-		
-		void setStates(const std::vector<BodyState>& s, long long stp = 1) {
-			if(s.size() != bodyStates.size()) throw std::invalid_argument("size mismatch");
-			bodyStates = s;
-			step += stp;
-		}
-		
-		const BodyState& getState(int idx) const {
-			return bodyStates.at(idx);
-		}
-		
-		double currentTime() const {
-			return epoch0 + static_cast<double>(step) * dt;
-		}
+		int addBody(BodyInfo info, BodyState state);		
+		int indexOf(int naifId) const;
+		size_t size() const { return bodyStates.size(); }
+		bool contains(int naifId) const;		
+		const BodyInfo& getInfo(int idx) const { return bodyInfos.at(idx); }		
+		const std::vector<BodyInfo>& getInfos() const { return bodyInfos; }		
+		const std::vector<BodyState>& getStates() const { return bodyStates; }		
+		void setStates(const std::vector<BodyState>& s, long long stp = 1);		
+		const BodyState& getState(int idx) const { return bodyStates.at(idx); }		
+		double currentTime() const;
 };
 
 #endif

@@ -4,8 +4,48 @@
 #include <cmath>
 #include "env/rails.h"
 #include "env/solar_system.h"
+#include "env/integrators.h"
 #include "core/vec3.h"
 #include "core/constants.h"
+
+Track::Track(long long strd, long long totalSteps) {
+	if(strd <= 0) throw std::invalid_argument("stride 0 error");
+	if(totalSteps <= 0) throw std::invalid_argument("total steps 0 error");
+	stride = strd;
+	capacity = ((totalSteps + strd - 1) / strd) + 2;
+	samples.resize(capacity);
+}
+
+void Track::write(long long n, const Sample& smp) {
+	if(count() == 0) {
+		firstSample = lastSample = n;
+		samples[floorMod(n, capacity)] = smp;
+		return;
+	}
+	
+	if(n == lastSample + 1) {
+		samples[floorMod(n, capacity)] = smp;
+		lastSample = n;
+		if(count() > capacity) {
+			firstSample = lastSample - capacity + 1;
+		}
+		return;
+	}
+	
+	if(n == firstSample - 1) {
+		if(count() == capacity) throw std::invalid_argument("capacity reached error");
+		samples[floorMod(n, capacity)] = smp;
+		firstSample = n;
+		return;
+	}
+	
+	throw std::runtime_error("write to track failure");
+}
+
+void Track::reset() {
+	firstSample = 0;
+	lastSample = -1;
+}
 
 Rail::Rail(SolarSystem s) {
 	sys = std::move(s);
