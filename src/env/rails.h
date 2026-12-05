@@ -47,6 +47,10 @@ struct Rail {
 	
 	void recordStep(long long step, const std::vector<BodyState>& states);
 	void build(long long start, const std::vector<BodyState>& startState);
+	BodyState lookupStep(int body, long long step, double frac) const;
+	BodyState lookupTime(int body, double t) const;
+	void lookupAllStep(std::vector<BodyState>& out, long long step, double frac) const;
+	void lookupAllTime(std::vector<BodyState>& out, double t) const;
 };
 
 std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxStride = 1024);

@@ -165,6 +165,69 @@ std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxSt
 	return strides;
 }
 
+BodyState Rail::lookupStep(int body, long long step, double frac) const {
+	if(body < 0 || static_cast<size_t>(body) >= tracks.size()) throw std::out_of_range("body index is out of range");
+	if(frac < 0 || frac >= 1) throw std::invalid_argument("fractional step invalid");
+	
+	const Track& bodyTrack = tracks[body];
+	long long n = floorDiv(step, bodyTrack.stride);
+	long long m = floorMod(step, bodyTrack.stride);
+	
+	double tau = (static_cast<double>(m) + frac) / static_cast<double>(bodyTrack.stride);
+	if(tau == 0) {
+		Sample s = bodyTrack.get(n);
+		return BodyState{s.pos, s.vel};
+	}
+	
+	if(!bodyTrack.holds(n) || !bodyTrack.holds(n + 1)) throw std::out_of_range("step is out of range");
+	
+	double h = static_cast<double>(bodyTrack.stride) * sys.dt;
+	
+	return interpolate(bodyTrack.get(n), bodyTrack.get(n + 1), h, tau);
+}
+
+BodyState Rail::lookupTime(int body, double t) const {
+	if(!std::isfinite(t)) throw std::out_of_range("must query finite time");
+	
+	double s = (t - sys.epoch0) / sys.dt;
+	if(std::abs(s) > 10e15) throw std::out_of_range("undefined range");
+	
+	double frac = s - std::floor(s);
+	s = std::floor(s);
+	long long step = static_cast<long long>(s);
+	
+	if(frac >= 1) {
+		step++;
+		frac = 0.0;
+	}
+	
+	return lookupStep(body, step, frac);
+}
+
+void Rail::lookupAllStep(std::vector<BodyState>& out, long long step, double frac) const {
+	out.resize(sys.size());
+	
+	for(size_t i = 0; i < out.size(); i++) {
+		out[i] = lookupStep(static_cast<int>(i), step, frac);
+	}
+}
+
+void Rail::lookupAllTime(std::vector<BodyState>& out, double t) const {
+	if(!std::isfinite(t)) throw std::out_of_range("must query finite time");
+	out.resize(sys.size());
+	
+	double s = (t - sys.epoch0) / sys.dt;
+	if(std::abs(s) > 10e15) throw std::out_of_range("undefined range");
+	
+	double frac = s - std::floor(s);
+	s = std::floor(s);
+	long long step = static_cast<long long>(s);
+	
+	for(size_t i = 0; i < out.size(); i++) {
+		out[i] = lookupStep(static_cast<int>(i), step, frac);
+	}
+}
+
 BodyState interpolate(const Sample& n0, const Sample& n1, double h, double tau) {
 	if(h <= 0) throw std::invalid_argument("h must be positive, non-zero");
 	double tau2 = tau * tau;
