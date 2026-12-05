@@ -3,6 +3,7 @@
 #include "env/rails.h"
 #include "env/system_loader.h"
 #include "env/solar_system.h"
+#include "rail_fixture.h"
 
 TEST(rails_throw) {
 	SolarSystem s = buildFromFile("data/systems/j2000.sys");
@@ -383,23 +384,6 @@ TEST(record_size_mismatch_throws) {
 	}
 	
 	CHECK(thrown);
-}
-
-// One J2000 rail built from start 0, shared by every test that only reads it.
-// Built the first time a test asks for it, so the build happens once per run.
-static Rail& j2000Rail() {
-	static Rail r = [] {
-		SolarSystem s = buildFromFile("data/systems/j2000.sys");
-		s.dt = 75.0;
-		Rail rail(s);
-		rail.build(0, s.getStates());
-		return rail;
-	}();
-	return r;
-}
- 
-static bool sameVec(const Vec3& a, const Vec3& b) {
-	return a.x() == b.x() && a.y() == b.y() && a.z() == b.z();
 }
  
 TEST(build_ranges_start0) {

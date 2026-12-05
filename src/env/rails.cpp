@@ -187,7 +187,7 @@ BodyState Rail::lookupStep(int body, long long step, double frac) const {
 }
 
 BodyState Rail::lookupTime(int body, double t) const {
-	if(!std::isfinite(t)) throw std::out_of_range("must query finite time");
+	if(!std::isfinite(t)) throw std::invalid_argument("must query finite time");
 	
 	double s = (t - sys.epoch0) / sys.dt;
 	if(std::abs(s) > 10e15) throw std::out_of_range("undefined range");
@@ -213,7 +213,7 @@ void Rail::lookupAllStep(std::vector<BodyState>& out, long long step, double fra
 }
 
 void Rail::lookupAllTime(std::vector<BodyState>& out, double t) const {
-	if(!std::isfinite(t)) throw std::out_of_range("must query finite time");
+	if(!std::isfinite(t)) throw std::invalid_argument("must query finite time");
 	out.resize(sys.size());
 	
 	double s = (t - sys.epoch0) / sys.dt;
@@ -222,6 +222,11 @@ void Rail::lookupAllTime(std::vector<BodyState>& out, double t) const {
 	double frac = s - std::floor(s);
 	s = std::floor(s);
 	long long step = static_cast<long long>(s);
+	
+	if(frac >= 1) {
+		step++;
+		frac = 0.0;
+	}
 	
 	for(size_t i = 0; i < out.size(); i++) {
 		out[i] = lookupStep(static_cast<int>(i), step, frac);

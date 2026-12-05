@@ -7,21 +7,7 @@
 #include "env/rails.h"
 #include "env/system_loader.h"
 #include "env/solar_system.h"
-
-inline Rail& j2000Rail() {
-	static Rail r = [] {
-		SolarSystem s = buildFromFile("data/systems/j2000.sys");
-		s.dt = 75.0;
-		Rail rail(s);
-		rail.build(0, s.getStates());
-		return rail;
-	}();
-	return r;
-}
- 
-inline bool sameVec(const Vec3& a, const Vec3& b) {
-	return a.x() == b.x() && a.y() == b.y() && a.z() == b.z();
-}
+#include "rail_fixture.h"
 
 TEST(lookup_at_samples_exact) {
 	Rail& r = j2000Rail();
