@@ -1,9 +1,9 @@
 // integrators.cpp
 #include <cmath>
 #include <vector>
+#include "env/integrators.h"
 #include "env/gravity.h"
 #include "env/solar_system.h"
-#include "env/integrators.h"
 
 namespace {
 	void drift(std::vector<BodyState>& s, double dt) {

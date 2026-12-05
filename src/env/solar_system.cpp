@@ -5,8 +5,8 @@
 #include <limits>
 #include <stdexcept>
 #include <utility>
-#include "core/vec3.h"
 #include "env/solar_system.h"
+#include "core/vec3.h"
 
 int SolarSystem::addBody(BodyInfo info, BodyState state) {
 	int idx = static_cast<int>(bodyInfos.size());

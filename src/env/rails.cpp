@@ -164,3 +164,28 @@ std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxSt
 	
 	return strides;
 }
+
+BodyState interpolate(const Sample& n0, const Sample& n1, double h, double tau) {
+	if(h <= 0) throw std::invalid_argument("h must be positive, non-zero");
+	double tau2 = tau * tau;
+	double tau3 = tau2 * tau;
+	
+	// Position Weights
+	double h00 = 2 * tau3 - 3 * tau2 + 1;
+	double h10 = tau3 - 2 * tau2 + tau;
+	double h01 = -2 * tau3 + 3 * tau2;
+	double h11 = tau3 - tau2;
+	
+	Vec3 p = h00 * n0.pos + h10 * h * n0.vel + h01 * n1.pos + h11 * h * n1.vel;
+	
+	// Velocity Weights
+	double h00p = 6 * tau2 - 6 * tau;
+	double h10p = 3 * tau2 - 4 * tau + 1;
+	double h01p = -6 * tau2 + 6 * tau;
+	double h11p = 3 * tau2 - 2 * tau;
+	
+	Vec3 v = h00p * n0.pos + h10p * h * n0.vel + h01p * n1.pos + h11p * h * n1.vel;
+	v = v / h;
+	
+	return BodyState{p, v};
+}

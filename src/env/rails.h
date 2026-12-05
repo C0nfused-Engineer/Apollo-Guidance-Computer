@@ -50,5 +50,5 @@ struct Rail {
 };
 
 std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxStride = 1024);
-
+BodyState interpolate(const Sample& n0, const Sample& n1, double h, double tau);
 #endif

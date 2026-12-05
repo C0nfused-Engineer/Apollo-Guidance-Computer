@@ -1,8 +1,8 @@
 // gravity.cpp
 #include <stdexcept>
 #include <cmath>
-#include "env/solar_system.h"
 #include "env/gravity.h"
+#include "env/solar_system.h"
 
 std::vector<BodyState> gravitation(const SolarSystem& s, const std::vector<BodyState>& state) {
 	const size_t n = state.size();

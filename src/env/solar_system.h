@@ -76,7 +76,7 @@ struct SolarSystem {
 		int indexOf(int naifId) const;
 		size_t size() const { return bodyStates.size(); }
 		bool contains(int naifId) const;		
-		const BodyInfo& getInfo(int idx) const { return bodyInfos.at(idx); }		
+		const BodyInfo& getInfo(int idx) const { return bodyInfos[idx]; }		
 		const std::vector<BodyInfo>& getInfos() const { return bodyInfos; }		
 		const std::vector<BodyState>& getStates() const { return bodyStates; }		
 		void setStates(const std::vector<BodyState>& s, long long stp = 1);		
