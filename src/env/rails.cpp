@@ -5,6 +5,36 @@
 #include "env/rails.h"
 #include "env/solar_system.h"
 #include "core/vec3.h"
+#include "core/constants.h"
+
+Rail::Rail(SolarSystem s) {
+	sys = std::move(s);
+	if(sys.dt <= 0) {
+		throw std::invalid_argument("must set system dt before generating rails");
+	}
+	
+	stepsAhead = 2 * std::llround(constants::julian_sec_year / sys.dt);
+	stepsBehind = 1 * std::llround(constants::julian_sec_year / sys.dt);
+	
+	std::vector<int> strd = calculateStride(sys, 1.0);
+	tracks.reserve(sys.size());
+	
+	for(size_t i = 0; i < sys.size(); i++) {
+		tracks.emplace_back(static_cast<long long>(strd[i]), stepsAhead + stepsBehind);
+	}
+}
+
+void Rail::recordStep(long long step, const std::vector<BodyState>& states) {
+	if(states.size() != tracks.size()) throw std::invalid_argument("track vector size mismatch");
+	
+	for(size_t i = 0; i < tracks.size(); i++) {
+		Track& t = tracks[i];
+		
+		if(floorMod(step, t.stride) != 0) continue;
+		long long sampleN = floorDiv(step, t.stride);
+		t.write(sampleN, Sample{states[i].position, states[i].velocity});
+	}
+}
 
 std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxStride) {
 	if(s.dt <= 0) throw std::invalid_argument("dt undefined");

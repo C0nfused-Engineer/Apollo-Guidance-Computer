@@ -235,3 +235,152 @@ TEST(track_long_forward_run) {
 	}
 	CHECK(!t.holds(994));
 }
+
+TEST(rail_construction) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	s.dt = 75.0;
+	
+	Rail r(s);
+	CHECK(r.tracks.size() == 19);
+	CHECK(r.tracks[s.indexOf(401)].stride == 4 && r.tracks[s.indexOf(401)].capacity == 315578);
+	CHECK(r.tracks[s.indexOf(10)].stride == 1024 && r.tracks[s.indexOf(10)].capacity == 1235);
+	
+	for(const Track& t : r.tracks) {
+		CHECK(t.count() == 0);
+	}
+}
+// Fake body states for recording tests: every body's position x = step,
+// so a recorded sample can be checked against the step it came from.
+static std::vector<BodyState> stepStates(size_t bodies, long long step) {
+	std::vector<BodyState> states(bodies);
+	for(BodyState& b : states) {
+		b.position = Vec3(static_cast<double>(step), 0.0, 0.0);
+	}
+	return states;
+}
+
+TEST(record_forward) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	s.dt = 75.0;
+	Rail r(s);
+	
+	for(long long k = 0; k <= 2048; k++) {
+		r.recordStep(k, stepStates(r.tracks.size(), k));
+	}
+	
+	const Track& phobos = r.tracks[s.indexOf(401)];
+	const Track& earth = r.tracks[s.indexOf(399)];
+	const Track& sun = r.tracks[s.indexOf(10)];
+	
+	CHECK(phobos.firstSample == 0 && phobos.lastSample == 512);
+	CHECK(earth.firstSample == 0 && earth.lastSample == 8);
+	CHECK(sun.firstSample == 0 && sun.lastSample == 2);
+}
+
+TEST(record_values) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	s.dt = 75.0;
+	Rail r(s);
+	
+	for(long long k = 0; k <= 2048; k++) {
+		r.recordStep(k, stepStates(r.tracks.size(), k));
+	}
+	
+	// sample n of a stride-S track was recorded at step n * S
+	CHECK(r.tracks[s.indexOf(401)].get(100).pos.x() == 400.0);    // Phobos, stride 4
+	CHECK(r.tracks[s.indexOf(399)].get(8).pos.x() == 2048.0);     // Earth, stride 256
+	CHECK(r.tracks[s.indexOf(10)].get(2).pos.x() == 2048.0);      // Sun, stride 1024
+	CHECK(r.tracks[s.indexOf(10)].get(0).pos.x() == 0.0);
+}
+
+TEST(record_backward) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	s.dt = 75.0;
+	Rail r(s);
+	
+	for(long long k = 0; k >= -2048; k--) {
+		r.recordStep(k, stepStates(r.tracks.size(), k));
+	}
+	
+	const Track& phobos = r.tracks[s.indexOf(401)];
+	const Track& sun = r.tracks[s.indexOf(10)];
+	
+	CHECK(phobos.firstSample == -512 && phobos.lastSample == 0);
+	CHECK(sun.firstSample == -2 && sun.lastSample == 0);
+	CHECK(phobos.get(-100).pos.x() == -400.0);
+	CHECK(sun.get(-2).pos.x() == -2048.0);
+}
+
+TEST(record_both_ways) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	s.dt = 75.0;
+	Rail r(s);
+	
+	// Step 0 once, then forward, then backward (the order the build uses)
+	r.recordStep(0, stepStates(r.tracks.size(), 0));
+	for(long long k = 1; k <= 1024; k++) {
+		r.recordStep(k, stepStates(r.tracks.size(), k));
+	}
+	for(long long k = -1; k >= -1024; k--) {
+		r.recordStep(k, stepStates(r.tracks.size(), k));
+	}
+	
+	const Track& phobos = r.tracks[s.indexOf(401)];
+	const Track& sun = r.tracks[s.indexOf(10)];
+	
+	CHECK(phobos.firstSample == -256 && phobos.lastSample == 256);
+	CHECK(sun.firstSample == -1 && sun.lastSample == 1);
+	CHECK(phobos.get(256).pos.x() == 1024.0);
+	CHECK(phobos.get(-256).pos.x() == -1024.0);
+}
+
+TEST(record_skip_throws) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	s.dt = 75.0;
+	Rail r(s);
+	
+	r.recordStep(0, stepStates(r.tracks.size(), 0));
+	
+	// Skipping to step 8 leaves Phobos (stride 4) with a gap: sample 2 after sample 0
+	bool thrown = false;
+	try {
+		r.recordStep(8, stepStates(r.tracks.size(), 8));
+	} catch (const std::exception& e) {
+		thrown = true;
+	}
+	
+	CHECK(thrown);
+}
+
+TEST(record_repeat_throws) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	s.dt = 75.0;
+	Rail r(s);
+	
+	r.recordStep(0, stepStates(r.tracks.size(), 0));
+	
+	// Recording step 0 again would write sample 0 twice
+	bool thrown = false;
+	try {
+		r.recordStep(0, stepStates(r.tracks.size(), 0));
+	} catch (const std::exception& e) {
+		thrown = true;
+	}
+	
+	CHECK(thrown);
+}
+
+TEST(record_size_mismatch_throws) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	s.dt = 75.0;
+	Rail r(s);
+	
+	bool thrown = false;
+	try {
+		r.recordStep(0, stepStates(r.tracks.size() - 1, 0));
+	} catch (const std::invalid_argument& e) {
+		thrown = true;
+	}
+	
+	CHECK(thrown);
+}
