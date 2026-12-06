@@ -4,6 +4,7 @@
 
 #include <vector>
 #include <stdexcept>
+#include <map>
 #include "core/vec3.h"
 #include "env/solar_system.h"
 #include "core/int_math.h"
@@ -42,7 +43,7 @@ struct Rail {
 	std::map<long long, std::vector<BodyState>> checkpoints;
 	
 	static constexpr long long checkpointInterval = 32768;
-	long long lookAheadMargin = 0;
+	long long lookBackMargin = 0;
 	long long stepsAhead = 0;
 	long long stepsBehind = 0;
 	

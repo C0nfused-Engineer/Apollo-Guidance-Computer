@@ -65,7 +65,7 @@ Rail::Rail(SolarSystem s) {
 		tracks.emplace_back(static_cast<long long>(strd[i]), stepsAhead + stepsBehind);
 	}
 	
-	lookAheadMargin = std::llround(360.0 * constants::sec_day / sys.dt);
+	lookBackMargin = std::llround(360.0 * constants::sec_day / sys.dt);
 }
 
 void Rail::recordStep(long long step, const std::vector<BodyState>& states) {
@@ -294,7 +294,7 @@ void Rail::addCheckpoint(long long step, const std::vector<BodyState>& states) {
 
 void Rail::jumpToStep(long long target) {
 	if(checkpoints.empty()) throw std::logic_error("checkpoint map is empty");
-	if(firstUsableStep() <= target - lookAheadMargin && target <= lastUsableStep()) {
+	if(firstUsableStep() <= target - lookBackMargin && target <= lastUsableStep()) {
 		advanceStep(target, std::numeric_limits<long long>::max());
 		return;
 	}
@@ -314,7 +314,7 @@ void Rail::jumpToStep(long long target) {
 }
 
 void Rail::jumpToTime(double t) {
-	if(!std::isfinite(t)) throw std::invalid_argument("must advance finite time");
+	if(!std::isfinite(t)) throw std::invalid_argument("must jump finite time");
 	double s = (t - sys.epoch0) / sys.dt;
 	if(std::abs(s) > 10e15) throw std::out_of_range("undefined range");
 	
