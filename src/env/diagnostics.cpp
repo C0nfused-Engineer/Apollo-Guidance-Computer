@@ -2,8 +2,12 @@
 #include <stdexcept>
 #include <vector>
 #include <cmath>
+#include <algorithm>
 #include "env/diagnostics.h"
 #include "env/solar_system.h"
+#include "env/rails.h"
+#include "env/integrators.h"
+#include "core/int_math.h"
 #include "core/constants.h"
 #include "core/vec3.h"
 
@@ -87,4 +91,59 @@ double linMomentError(const Vec3& P, const Vec3& P0, const SolarSystem& s, const
 	}
 	
 	return numerator / (denom / constants::G);
+}
+
+std::vector<RailError> verifyRails(const Rail& r, long long start, const std::vector<BodyState>& init, long long window) {
+	if(r.tracks.size() != init.size()) throw std::invalid_argument("track body size mismatch");
+	if(window <= 0) throw std::invalid_argument("posititve non-zero window required");
+	
+	std::vector<RailError> results(init.size());
+	std::vector<BodyState> looked;
+	long long count = 0;
+	
+	auto compare = [&](long long k, const std::vector<BodyState>& exact) {
+		r.lookupAllStep(looked, k, 0.0);
+		
+		for(size_t i = 0; i < r.tracks.size(); i++) {
+			double posErr = (looked[i].position - exact[i].position).mag();
+			double velErr = (looked[i].velocity - exact[i].velocity).mag();
+			
+			if(posErr > results[i].maxPosErr) {
+				results[i].maxPosErr = posErr;
+				results[i].maxPosStep = k;
+			}
+			
+			if(velErr > results[i].maxVelErr) {
+				results[i].maxVelErr = velErr;
+			}
+			
+			results[i].avgPosErr += posErr;
+			results[i].avgVelErr += velErr;
+			
+			if(floorMod(k, r.tracks[i].stride) == 0) {
+				results[i].maxSampleErr = std::max(results[i].maxSampleErr, posErr);
+			}
+		}
+		
+		count += 1;
+	};
+	
+	std::vector<BodyState> states = init;
+	for(long long i = 0; i < window; i++) {
+		states = yoshida4(r.sys, states, r.sys.dt);
+		compare(start + i + 1, states);
+	}
+	
+	states = init;
+	for(long long i = 0; i < window; i++) {
+		states = yoshida4(r.sys, states, -r.sys.dt);
+		compare(start - i - 1, states);
+	}
+	
+	for(size_t i = 0; i < r.tracks.size(); i++) {
+		results[i].avgPosErr /= static_cast<double>(count);
+		results[i].avgVelErr /= static_cast<double>(count);
+	}
+	
+	return results;
 }

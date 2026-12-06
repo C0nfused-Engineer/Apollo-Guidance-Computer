@@ -194,3 +194,88 @@ TEST(lookup_time_bad_throws) {
 	CHECK(inf);
 	CHECK(huge);
 }
+// ------------------------------------------------------------ all bodies
+
+TEST(lookup_all_step_matches_single) {
+	Rail& r = j2000Rail();
+	
+	std::vector<BodyState> out;
+	r.lookupAllStep(out, 12345, 0.3);
+	
+	CHECK(out.size() == r.tracks.size());
+	for(size_t i = 0; i < out.size(); i++) {
+		BodyState one = r.lookupStep(static_cast<int>(i), 12345, 0.3);
+		CHECK(sameVec(out[i].position, one.position));
+		CHECK(sameVec(out[i].velocity, one.velocity));
+	}
+}
+
+TEST(lookup_all_time_matches_single) {
+	Rail& r = j2000Rail();
+	
+	double t = r.sys.epoch0 + (12345.0 + 0.3) * r.sys.dt;
+	std::vector<BodyState> out;
+	r.lookupAllTime(out, t);
+	
+	CHECK(out.size() == r.tracks.size());
+	for(size_t i = 0; i < out.size(); i++) {
+		BodyState one = r.lookupTime(static_cast<int>(i), t);
+		CHECK(sameVec(out[i].position, one.position));
+		CHECK(sameVec(out[i].velocity, one.velocity));
+	}
+}
+
+TEST(lookup_all_time_is_between_steps) {
+	Rail& r = j2000Rail();
+	
+	// A time 0.3 of the way through a step must not return the state at the
+	// start of the step (catches a fraction that is always 0)
+	double t = r.sys.epoch0 + (12345.0 + 0.3) * r.sys.dt;
+	std::vector<BodyState> between, start;
+	r.lookupAllTime(between, t);
+	r.lookupAllStep(start, 12345, 0.0);
+	
+	for(size_t i = 0; i < between.size(); i++) {
+		CHECK(between[i].position.x() != start[i].position.x());
+	}
+}
+
+TEST(lookup_all_time_frac_rounds_to_one) {
+	Rail& r = j2000Rail();
+	
+	double t = r.sys.epoch0 - 1e-17 * r.sys.dt;
+	std::vector<BodyState> out;
+	
+	bool thrown = false;
+	try { r.lookupAllTime(out, t); } catch (const std::exception& e) { thrown = true; }
+	CHECK(thrown == false);
+	
+	for(size_t i = 0; i < out.size(); i++) {
+		CHECK(sameVec(out[i].position, r.tracks[i].get(0).pos));
+	}
+}
+
+TEST(lookup_all_resizes_output) {
+	Rail& r = j2000Rail();
+	
+	// The output vector is resized whatever size it arrives with
+	std::vector<BodyState> small(3);
+	std::vector<BodyState> big(50);
+	r.lookupAllStep(small, 0, 0.0);
+	r.lookupAllTime(big, r.sys.epoch0);
+	
+	CHECK(small.size() == r.tracks.size());
+	CHECK(big.size() == r.tracks.size());
+}
+
+TEST(lookup_all_time_bad_throws) {
+	Rail& r = j2000Rail();
+	std::vector<BodyState> out;
+	
+	bool nan = false, huge = false;
+	try { r.lookupAllTime(out, std::numeric_limits<double>::quiet_NaN()); } catch (const std::invalid_argument& e) { nan = true; }
+	try { r.lookupAllTime(out, 1e20); } catch (const std::out_of_range& e) { huge = true; }
+	
+	CHECK(nan);
+	CHECK(huge);
+}
