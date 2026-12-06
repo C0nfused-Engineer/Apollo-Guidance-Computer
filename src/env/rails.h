@@ -39,7 +39,10 @@ struct Track {
 struct Rail {
 	SolarSystem sys;
 	std::vector<Track> tracks;
+	std::map<long long, std::vector<BodyState>> checkpoints;
 	
+	static constexpr long long checkpointInterval = 32768;
+	long long lookAheadMargin = 0;
 	long long stepsAhead = 0;
 	long long stepsBehind = 0;
 	
@@ -51,6 +54,13 @@ struct Rail {
 	BodyState lookupTime(int body, double t) const;
 	void lookupAllStep(std::vector<BodyState>& out, long long step, double frac) const;
 	void lookupAllTime(std::vector<BodyState>& out, double t) const;
+	long long firstUsableStep() const;
+	long long lastUsableStep() const;
+	long long advanceStep(long long nowStep, long long budget);
+	long long advanceTime(double t, long long budget);
+	void addCheckpoint(long long step, const std::vector<BodyState>& states);
+	void jumpToStep(long long target);
+	void jumpToTime(double t);
 };
 
 std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxStride = 1024);

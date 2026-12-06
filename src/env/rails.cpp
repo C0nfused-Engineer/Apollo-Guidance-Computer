@@ -2,6 +2,8 @@
 #include <algorithm>
 #include <stdexcept>
 #include <cmath>
+#include <limits>
+#include <iterator>
 #include "env/rails.h"
 #include "env/solar_system.h"
 #include "env/integrators.h"
@@ -62,6 +64,8 @@ Rail::Rail(SolarSystem s) {
 	for(size_t i = 0; i < sys.size(); i++) {
 		tracks.emplace_back(static_cast<long long>(strd[i]), stepsAhead + stepsBehind);
 	}
+	
+	lookAheadMargin = std::llround(360.0 * constants::sec_day / sys.dt);
 }
 
 void Rail::recordStep(long long step, const std::vector<BodyState>& states) {
@@ -73,6 +77,10 @@ void Rail::recordStep(long long step, const std::vector<BodyState>& states) {
 		if(floorMod(step, t.stride) != 0) continue;
 		long long sampleN = floorDiv(step, t.stride);
 		t.write(sampleN, Sample{states[i].position, states[i].velocity});
+	}
+	
+	if(floorMod(step, checkpointInterval) == 0) {
+		addCheckpoint(step, states);
 	}
 }
 
@@ -231,6 +239,89 @@ void Rail::lookupAllTime(std::vector<BodyState>& out, double t) const {
 	for(size_t i = 0; i < out.size(); i++) {
 		out[i] = lookupStep(static_cast<int>(i), step, frac);
 	}
+}
+
+long long Rail::firstUsableStep() const {
+	long long firstUsable = std::numeric_limits<long long>::lowest();
+	for(const Track& t : tracks) {
+		if(t.count() == 0) throw std::logic_error("uninitialized track");
+		long long trackFirst = t.firstSample * t.stride;
+		if(trackFirst > firstUsable) firstUsable = trackFirst;
+	}
+	
+	return firstUsable;
+}
+
+long long Rail::lastUsableStep() const {
+	long long lastUsable = std::numeric_limits<long long>::max();
+	for(const Track& t : tracks) {
+		if(t.count() == 0) throw std::logic_error("uninitialized track");
+		long long trackLast = t.lastSample * t.stride;
+		if(trackLast < lastUsable) lastUsable = trackLast;
+	}
+	
+	return lastUsable;
+}
+
+long long Rail::advanceStep(long long nowStep, long long budget) {
+	if(budget < 0) throw std::invalid_argument("advance requires non-negative step budget");
+	long long target = nowStep + stepsAhead;
+	long long taken = 0;
+	
+	while(sys.step < target && taken < budget) {
+		sys.setStates(yoshida4(sys, sys.getStates(), sys.dt));
+		recordStep(sys.step, sys.getStates());
+		taken += 1;
+	}
+	
+	return taken;
+}
+
+long long Rail::advanceTime(double t, long long budget) {
+	if(!std::isfinite(t)) throw std::invalid_argument("must advance finite time");
+	double s = (t - sys.epoch0) / sys.dt;
+	if(std::abs(s) > 10e15) throw std::out_of_range("undefined range");
+	
+	s = std::floor(s);
+	long long step = static_cast<long long>(s);
+	
+	return advanceStep(step, budget);
+}
+
+void Rail::addCheckpoint(long long step, const std::vector<BodyState>& states) {
+	checkpoints.try_emplace(step, states);
+}
+
+void Rail::jumpToStep(long long target) {
+	if(checkpoints.empty()) throw std::logic_error("checkpoint map is empty");
+	if(firstUsableStep() <= target - lookAheadMargin && target <= lastUsableStep()) {
+		advanceStep(target, std::numeric_limits<long long>::max());
+		return;
+	}
+	
+	while(target < checkpoints.begin()->first) {
+		long long earliest = checkpoints.begin()->first;
+		build(earliest, checkpoints.begin()->second);
+		
+		if(checkpoints.begin()->first == earliest) throw std::logic_error("earliest checkpoint did not update");
+	}
+	
+	auto it = checkpoints.upper_bound(target);
+	it = std::prev(it);
+	build(it->first, it->second);
+	
+	advanceStep(target, std::numeric_limits<long long>::max());
+}
+
+void Rail::jumpToTime(double t) {
+	if(!std::isfinite(t)) throw std::invalid_argument("must advance finite time");
+	double s = (t - sys.epoch0) / sys.dt;
+	if(std::abs(s) > 10e15) throw std::out_of_range("undefined range");
+	
+	s = std::floor(s);
+	long long step = static_cast<long long>(s);
+	
+	jumpToStep(step);
 }
 
 BodyState interpolate(const Sample& n0, const Sample& n1, double h, double tau) {
