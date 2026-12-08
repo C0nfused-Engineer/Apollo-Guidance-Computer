@@ -233,7 +233,7 @@ void Rail::lookupAllTime(std::vector<BodyState>& out, double t) const {
 	double frac;
 	
 	timeToStep(t, step, frac);
-	
+	out.resize(sys.size());
 	for(size_t i = 0; i < out.size(); i++) {
 		out[i] = lookupStep(static_cast<int>(i), step, frac);
 	}
