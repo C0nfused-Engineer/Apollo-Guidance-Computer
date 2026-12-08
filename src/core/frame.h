@@ -2,7 +2,7 @@
 #ifndef FRAME_H
 #define FRAME_H
 
-#include "opre/mat3.h"
+#include "core/mat3.h"
 #include "core/vec3.h"
 #include "env/solar_system.h"
 
@@ -12,25 +12,25 @@ struct Frame {
 	Mat3 rot; // ICRF -> Frame
 	Vec3 omega;
 	
-	Vec3 positionToFrame(const Frame& f, Vec3 r) { return f.rot * (r - f.r0); }
-	Vec3 positionFromFrame(const Frame& f, Vec3 rp) { return f.r0 + f.rot.transpose() * rp; }
-	Vec3 directionToFrame(const Frame& f, Vec3 d) { return f.rot * d; }
-	Vec3 directionFromFrame(const Frame& f, Vec3 dp) { return f.rot.transpose() * dp; }
+	Vec3 positionToFrame(Vec3 r) { return rot * (r - r0); }
+	Vec3 positionFromFrame(Vec3 rp) { return r0 + rot.transpose() * rp; }
+	Vec3 directionToFrame(Vec3 d) { return rot * d; }
+	Vec3 directionFromFrame(Vec3 dp) { return rot.transpose() * dp; }
 	
-	BodyState stateToFrame(const Frame& f, const BodyState& s) {
-		Vec3 rel_r = s.position - f.r0;
-		Vec3 rel_v = s.velocity - f.v0;
-		rel_v = rel_v - f.omega.cross(rel_r);
+	BodyState stateToFrame(const BodyState& s) {
+		Vec3 rel_r = s.position - r0;
+		Vec3 rel_v = s.velocity - v0;
+		rel_v = rel_v - omega.cross(rel_r);
 		
-		return BodyState{f.rot * rel_r, f.rot * rel_v};
+		return BodyState{rot * rel_r, rot * rel_v};
 	}
 
-	BodyState stateFromFrame(const Frame& f, const BodyState& sp) {
-		Mat3 rotT = f.rot.transpose();
+	BodyState stateFromFrame(const BodyState& sp) {
+		Mat3 rotT = rot.transpose();
 		Vec3 rel_r = rotT * sp.position;
-		Vec3 v = f.v0 + rotT * sp.velocity + f.omega.cross(rel_r);
+		Vec3 v = v0 + rotT * sp.velocity + omega.cross(rel_r);
 		
-		return BodyState{f.r0 + rel_r, v};
+		return BodyState{r0 + rel_r, v};
 	}	
 };
 

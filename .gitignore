@@ -26,6 +26,12 @@
 *.a
 *.lib
 
+# NppGTags (GNU Global) tag database
+GTAGS
+GRTAGS
+GPATH
+NppGTags.cfg
+
 # Executables
 *.exe
 *.out
