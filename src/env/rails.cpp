@@ -9,6 +9,23 @@
 #include "env/integrators.h"
 #include "core/vec3.h"
 #include "core/constants.h"
+#include "env/gravity.h"
+
+void Rail::timeToStep(double t, long long& step, double& frac) const {
+	if(!std::isfinite(t)) throw std::invalid_argument("must query finite time");
+
+	double s = (t - sys.epoch0) / sys.dt;
+	if(std::abs(s) > 10e15) throw std::out_of_range("undefined range");
+	
+	step = static_cast<long long>(std::floor(s));
+	frac = s - static_cast<double>(step);
+	
+	if(frac >= 1) {
+		step++;
+		frac = 0.0;
+	}
+}
+
 
 Track::Track(long long strd, long long totalSteps) {
 	if(strd <= 0) throw std::invalid_argument("stride 0 error");
@@ -195,19 +212,10 @@ BodyState Rail::lookupStep(int body, long long step, double frac) const {
 }
 
 BodyState Rail::lookupTime(int body, double t) const {
-	if(!std::isfinite(t)) throw std::invalid_argument("must query finite time");
+	long long step;
+	double frac;
 	
-	double s = (t - sys.epoch0) / sys.dt;
-	if(std::abs(s) > 10e15) throw std::out_of_range("undefined range");
-	
-	double frac = s - std::floor(s);
-	s = std::floor(s);
-	long long step = static_cast<long long>(s);
-	
-	if(frac >= 1) {
-		step++;
-		frac = 0.0;
-	}
+	timeToStep(t, step, frac);
 	
 	return lookupStep(body, step, frac);
 }
@@ -221,20 +229,10 @@ void Rail::lookupAllStep(std::vector<BodyState>& out, long long step, double fra
 }
 
 void Rail::lookupAllTime(std::vector<BodyState>& out, double t) const {
-	if(!std::isfinite(t)) throw std::invalid_argument("must query finite time");
-	out.resize(sys.size());
+	long long step;
+	double frac;
 	
-	double s = (t - sys.epoch0) / sys.dt;
-	if(std::abs(s) > 10e15) throw std::out_of_range("undefined range");
-	
-	double frac = s - std::floor(s);
-	s = std::floor(s);
-	long long step = static_cast<long long>(s);
-	
-	if(frac >= 1) {
-		step++;
-		frac = 0.0;
-	}
+	timeToStep(t, step, frac);
 	
 	for(size_t i = 0; i < out.size(); i++) {
 		out[i] = lookupStep(static_cast<int>(i), step, frac);
@@ -278,12 +276,10 @@ long long Rail::advanceStep(long long nowStep, long long budget) {
 }
 
 long long Rail::advanceTime(double t, long long budget) {
-	if(!std::isfinite(t)) throw std::invalid_argument("must advance finite time");
-	double s = (t - sys.epoch0) / sys.dt;
-	if(std::abs(s) > 10e15) throw std::out_of_range("undefined range");
+	long long step;
+	double frac;
 	
-	s = std::floor(s);
-	long long step = static_cast<long long>(s);
+	timeToStep(t, step, frac);
 	
 	return advanceStep(step, budget);
 }
@@ -314,14 +310,40 @@ void Rail::jumpToStep(long long target) {
 }
 
 void Rail::jumpToTime(double t) {
-	if(!std::isfinite(t)) throw std::invalid_argument("must jump finite time");
-	double s = (t - sys.epoch0) / sys.dt;
-	if(std::abs(s) > 10e15) throw std::out_of_range("undefined range");
+	long long step;
+	double frac;
 	
-	s = std::floor(s);
-	long long step = static_cast<long long>(s);
+	timeToStep(t, step, frac);
 	
 	jumpToStep(step);
+}
+
+void Rail::lookupAllWithAccelStep(std::vector<BodyState>& statesOut, std::vector<Vec3>& accelOut, long long step, double frac) const {
+	lookupAllStep(statesOut, step, frac);
+	std::vector<BodyState> deriv = gravitation(sys, statesOut);
+	
+	accelOut.resize(sys.size());
+	for(size_t i = 0; i < deriv.size(); i++) {
+		accelOut[i] = deriv[i].velocity;
+	}
+}
+
+void Rail::lookupAllWithAccelTime(std::vector<BodyState>& statesOut, std::vector<Vec3>& accelOut, double t) const {
+	long long step;
+	double frac;
+	
+	timeToStep(t, step, frac);
+	
+	lookupAllWithAccelStep(statesOut, accelOut, step, frac);
+}
+
+Vec3 Rail::accelerationTime(size_t body, double t) const {
+	if(body >= sys.size()) throw std::out_of_range("body index does not exist in system");
+
+	std::vector<BodyState> tempStates;
+	std::vector<Vec3> tempAccel;
+	lookupAllWithAccelTime(tempStates, tempAccel, t);
+	return tempAccel[body];
 }
 
 BodyState interpolate(const Sample& n0, const Sample& n1, double h, double tau) {

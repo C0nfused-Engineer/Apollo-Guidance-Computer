@@ -62,6 +62,10 @@ struct Rail {
 	void addCheckpoint(long long step, const std::vector<BodyState>& states);
 	void jumpToStep(long long target);
 	void jumpToTime(double t);
+	void lookupAllWithAccelStep(std::vector<BodyState>& statesOut, std::vector<Vec3>& accelOut, long long step, double frac) const;
+	void lookupAllWithAccelTime(std::vector<BodyState>& statesOut, std::vector<Vec3>& accelOut, double t) const;
+	Vec3 accelerationTime(size_t body, double t) const;
+	void timeToStep(double t, long long& step, double& frac) const;
 };
 
 std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxStride = 1024);
