@@ -26,7 +26,7 @@ int monthLength(int month, int year) {
 double TDBFromGregorian(int year, int month, int day, int hr, int min, double sec) {
 	if(month > 12 || month < 1) throw std::invalid_argument("no such month");
 	if(day < 1) throw std::invalid_argument("no such day");
-	if(day > monthLength(month)) { throw std::invalid_argument("month length mismatch"); }
+	if(day > monthLength(month, year)) { throw std::invalid_argument("month length mismatch"); }
 	if(hr < 0 || hr > 23) throw std::invalid_argument("no such hour");
 	if(min < 0 || min > 59) throw std::invalid_argument("no such minute");
 	if(sec < 0 || sec >= 60) throw std::invalid_argument("no such second");
