@@ -110,18 +110,20 @@ geodesy work, is under [Phase Checklists](#phase-checklists).
 ## Roadmap
 
 Each phase ends with a milestone that must work end to end before the next
-phase begins.
+phase begins. The visualization and design environment arrives early, in
+Phase 2, and each later phase extends it to show and edit what that phase
+adds.
 
 | Phase | Scope | Milestone | Status |
 |:---:|---|---|---|
 | 0 | Physics kernel | Validated N-body solar system with planetary rails, time systems and body-fixed frames | 🟡 In progress |
 | 1 | Rigid-body vehicle | A fixed two-stage vehicle flies from the pad to orbit under the N-body kernel, as a 6-DOF rigid body with an atmosphere and drag | ⚪ Planned |
-| 2 | Parametric design | Vehicles are defined by geometry and materials, and mass properties are integrated from that geometry | ⚪ Planned |
-| 3 | Environment | Atmosphere, aeroheating, solar flux and eclipse produce physical loads on the vehicle | ⚪ Planned |
-| 4 | Subsystem models | Propulsion, structures, thermal, power and GN&C each report live margins | ⚪ Planned |
-| 5 | Failure modeling | Margin exhaustion produces deterministic, traceable failures with physical consequences | ⚪ Planned |
-| 6 | Mission analysis | Multi-body transfer design and analysis, with numerically sound long-duration propagation | ⚪ Planned |
-| 7 | Design environment | A graphical interface for building vehicles, running missions and reviewing margins and results | ⚪ Planned |
+| 2 | Visualization and design environment | The Phase 1 vehicle can be built in a designer, flown and watched in 3D, with its telemetry on screen | ⚪ Planned |
+| 3 | Parametric design | Vehicles are defined by geometry and materials, and mass properties are integrated from that geometry | ⚪ Planned |
+| 4 | Environment | Atmosphere, aeroheating, solar flux and eclipse produce physical loads on the vehicle | ⚪ Planned |
+| 5 | Subsystem models | Propulsion, structures, thermal, power and GN&C each report live margins | ⚪ Planned |
+| 6 | Failure modeling | Margin exhaustion produces deterministic, traceable failures with physical consequences | ⚪ Planned |
+| 7 | Mission analysis | Multi-body transfer design and analysis, with numerically sound long-duration propagation | ⚪ Planned |
 
 ## Phase Checklists
 
@@ -215,7 +217,44 @@ and body-fixed frames, ready for a vehicle.
 
 **Milestone:** a fixed two-stage vehicle flies from the pad to orbit.
 
-### Phase 2 — Parametric design
+### Phase 2 — Visualization and design environment
+
+*Application and rendering*
+- [ ] raylib application (`apps/agc`) on top of `libsimcore`, with the
+      simulation running at its fixed step independently of the frame rate
+- [ ] Rendering interpolated between simulation steps, so motion is smooth at
+      any frame rate without changing the physics
+- [ ] Floating origin and multiple depth passes, so a launch pad and the whole
+      solar system render without precision loss
+- [ ] Bodies drawn as rotating ellipsoids, using the Phase 0 rotation models
+- [ ] Vehicle meshes generated from the stage definitions
+
+*Views and flight*
+- [ ] Chase, free and orbit cameras
+- [ ] Map view with orbits, the predicted trajectory, and apoapsis and
+      periapsis markers
+- [ ] Flight HUD: altitude, speed, dynamic pressure, Mach, attitude and
+      propellant remaining
+- [ ] Flight controls, staging, and time warp (physics warp in flight, rails
+      warp on coasts)
+- [ ] Live telemetry plots
+
+*Designer*
+- [ ] Form-based editing of stages, engines and tanks
+- [ ] Live readouts: mass, Δv per stage and total, thrust-to-weight
+- [ ] Versioned vehicle definition format, with save and load
+- [ ] "Simulate ascent" from the designer, straight to the pad
+
+*Validation*
+- [ ] Results are identical with and without rendering, at any frame rate
+- [ ] Trajectories drawn on screen match the logged telemetry
+- [ ] Save and load reproduce a run exactly
+
+**Milestone:** the Phase 1 vehicle can be built in the designer, flown and
+watched in 3D, with its telemetry on screen. Later phases extend this
+environment rather than adding a separate one.
+
+### Phase 3 — Parametric design
 
 *Data*
 - [ ] Loader diagnostics: line-numbered errors, strict number parsing, exact
@@ -223,7 +262,6 @@ and body-fixed frames, ready for a vehicle.
 - [ ] Table-driven key handling so new data fields are one entry each
 - [ ] Material database: density, strength, stiffness and temperature limits
 - [ ] Propellant database and offline-generated combustion (CEA) tables
-- [ ] Versioned vehicle definition format
 
 *Structures and mass properties*
 - [ ] Parametric tanks, interstages, fairings and adapters from geometry
@@ -237,6 +275,11 @@ and body-fixed frames, ready for a vehicle.
       throat area
 - [ ] Thrust and Isp against ambient pressure; nozzle flow-separation check
 
+*Design environment*
+- [ ] Geometry and material editing in the designer
+- [ ] Engine design inputs with live thrust and Isp
+- [ ] Mass-property readouts and center-of-gravity travel display
+
 *Validation*
 - [ ] Isp calibrated against historical engines
 - [ ] Tank geometry and mass against reference designs
@@ -245,7 +288,7 @@ and body-fixed frames, ready for a vehicle.
 **Milestone:** vehicles are defined by geometry and materials, and their
 mass properties come from that geometry.
 
-### Phase 3 — Environment
+### Phase 4 — Environment
 
 - [ ] Atmosphere above 86 km and its response to solar and geomagnetic activity
 - [ ] Aerodynamic coefficients from vehicle geometry
@@ -254,11 +297,13 @@ mass properties come from that geometry.
 - [ ] Eclipse and shadow geometry (umbra and penumbra)
 - [ ] Space weather inputs: solar activity indices and particle environment
 - [ ] Structural loads from thrust, aerodynamics and inertia
+- [ ] Design environment: lighting and eclipse from the solar model, and
+      heating and load overlays on the vehicle
 - [ ] Validation of heating and loads against reference flight data
 
 **Milestone:** the environment produces physical loads on the vehicle.
 
-### Phase 4 — Subsystem models
+### Phase 5 — Subsystem models
 
 - [ ] Propulsion: feed system, tank pressurization and ullage
 - [ ] Structures: load margins at each structural element
@@ -266,11 +311,13 @@ mass properties come from that geometry.
 - [ ] Power: solar arrays, batteries and loads
 - [ ] GN&C: sensors with noise and bias, a navigation filter, actuator limits
 - [ ] Every subsystem reports its live operating margins in telemetry
+- [ ] Design environment: subsystem configuration in the designer, and live
+      margin dashboards in flight
 
 **Milestone:** propulsion, structures, thermal, power and GN&C each report
 live margins.
 
-### Phase 5 — Failure modeling
+### Phase 6 — Failure modeling
 
 - [ ] Failure criteria tied to physical margins
 - [ ] Deterministic, seeded stochastic effects so every run is reproducible
@@ -278,11 +325,13 @@ live margins.
 - [ ] A failure log tracing each failure to its cause, time and value
 - [ ] Fault injection for test and analysis
 - [ ] Exact replay of any run from its inputs
+- [ ] Design environment: failure log, fault injection controls, and replay
+      with a timeline
 
 **Milestone:** margin exhaustion produces deterministic, traceable failures
 with physical consequences.
 
-### Phase 6 — Mission analysis
+### Phase 7 — Mission analysis
 
 - [ ] Lambert solver and porkchop plots for transfer design
 - [ ] Maneuver planning and optimization
@@ -290,21 +339,11 @@ with physical consequences.
 - [ ] Numerically sound long-duration propagation
 - [ ] Optional JPL DE440 ephemeris alongside the integrated solar system
 - [ ] Historical mission reconstruction compared against the flight record
+- [ ] Design environment: maneuver nodes, transfer planning views and
+      porkchop plots
 
 **Milestone:** multi-body transfers can be designed and analyzed with
 numerically sound long-duration propagation.
-
-### Phase 7 — Design environment
-
-- [ ] raylib rendering with a floating origin and multiple depth passes
-- [ ] Procedural meshes from vehicle geometry; chase, free and map cameras
-- [ ] Vehicle designer with live performance readouts
-- [ ] Mission setup, flight controls and time warp
-- [ ] Margin dashboards, trajectory plots and run playback
-- [ ] Save and load that reproduce a run exactly
-
-**Milestone:** a graphical interface for building vehicles, running missions
-and reviewing margins and results.
 
 ---
 
@@ -318,7 +357,7 @@ src/
                      integrators, diagnostics, planetary rails
 apps/
   scenario_runner/   headless command-line runner
-  agc/               graphical interface (raylib, Phase 7)
+  agc/               graphical interface (raylib, Phase 2)
 tests/               test framework and test cases
 data/systems/        solar system definition files (.sys)
 ```
