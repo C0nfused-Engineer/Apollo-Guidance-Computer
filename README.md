@@ -60,8 +60,9 @@ vehicles, missions and analysis questions.
 
 ## Current Status
 
-Development is in **Phase 0, the physics kernel**, which is nearly complete.
-97 unit tests pass.
+Development is in **Phase 0, the physics kernel**. The N-body model and
+planetary rails are complete and validated; reference frames and body rotation
+are in progress.
 
 **Solar system model.** The model has 19 bodies at J2000, in the ICRF frame
 centered on the solar system barycenter:
@@ -86,18 +87,33 @@ planets themselves. Features:
   an error budget
 - Cubic Hermite interpolation between samples, with error below 1.5 m and
   0.01 m/s compared with direct integration
+- Body accelerations at any time, computed from gravity at the interpolated
+  positions so they are continuous across samples and consistent with them
 - Budgeted incremental advance
 - State checkpoints every 32,768 steps
 - Jumps to any epoch, forward or backward
 
 A verification routine reports the interpolation error for every body.
 
+**Time.** Calendar dates convert to and from TDB seconds since J2000 in both
+directions, with input validation and leap-year handling, verified by round
+trips over every day from 1900 to 2100.
+
+**Reference frames.** A rotation-matrix type and a general frame transform
+(origin state, orientation and angular velocity relative to ICRF) convert
+positions, velocities and directions between frames, including the transport
+term for rotating frames and frames rigidly attached to a parent.
+
 **Remaining Phase 0 work:**
 
-- [ ] TDB → calendar date conversion (`GregorianFromTDB`), and date-based run
-      end times
-- [ ] Loader diagnostics: line-numbered errors and required-field checks
-- [ ] A scenario runner built on the rails system
+- [x] TDB ↔ calendar date conversion, with input validation
+- [x] Rotation matrices and general reference-frame transforms
+- [ ] Body rotation: IAU pole and prime-meridian models, and Earth rotation
+      from UT1
+- [ ] Geodetic coordinates (WGS-84), local ENU frames and launch sites
+- [ ] Loader diagnostics: line-numbered errors, strict parsing and
+      required-field checks
+- [ ] A scenario runner built on the rails system, with CSV telemetry
 
 ## Roadmap
 
@@ -106,7 +122,7 @@ phase begins.
 
 | Phase | Scope | Milestone | Status |
 |:---:|---|---|---|
-| 0 | Physics kernel | Validated N-body solar system with planetary rails | 🟡 Nearly complete |
+| 0 | Physics kernel | Validated N-body solar system with planetary rails | 🟡 In progress |
 | 1 | Rigid-body vehicle | A fixed two-stage vehicle flies from the pad to orbit under the N-body kernel, as a 6-DOF rigid body with an atmosphere and drag | ⚪ Planned |
 | 2 | Parametric design | Vehicles are defined by geometry and materials, and mass properties are integrated from that geometry | ⚪ Planned |
 | 3 | Environment | Atmosphere, aeroheating, solar flux and eclipse produce physical loads on the vehicle | ⚪ Planned |
@@ -121,7 +137,8 @@ phase begins.
 
 ```
 src/
-  core/              constants, Vec3, integer floor math, time systems
+  core/              constants, Vec3, Mat3, reference frames,
+                     integer floor math, time systems
   env/               solar system model, loader, gravity (N-body + J2),
                      integrators, diagnostics, planetary rails
 apps/
