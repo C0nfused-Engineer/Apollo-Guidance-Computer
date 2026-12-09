@@ -7,8 +7,10 @@ bool isLeap(int year) {
 	return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
 }	
 
-double TDBFromGregorian(int year, int month, int day, int hr, int min, double sec) {
+double TDBFromGregorian(size_t year, size_t month, size_t day, size_t hr, size_t min, double sec) {
+	if(month > 12) throw std::invalid_argument("no such month");
 	static constexpr int lengths[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+	if(day > lengths[month]) throw std::invalid_argument("month length mismatch");
 	int64_t days = 0;
 	
 	if(year >= 2000) {
@@ -41,4 +43,12 @@ double TDBFromGregorian(int year, int month, int day, int hr, int min, double se
 	days += day - 1;
 	
 	return static_cast<double>(days) * constants::sec_day + sec + hr * 3600 + min * 60 -  43200;
+}
+
+double TDBFromGregorian(TimeStamp t) {
+	return TDBFromGregorian(t.year, t.month, t.day, t.hr, t.min, t.sec);
+}
+
+TimeStamp GregorianFromTDB(double TDB) {
+	
 }
