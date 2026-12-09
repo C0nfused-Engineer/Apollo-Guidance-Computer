@@ -104,16 +104,8 @@ trips over every day from 1900 to 2100.
 positions, velocities and directions between frames, including the transport
 term for rotating frames and frames rigidly attached to a parent.
 
-**Remaining Phase 0 work:**
-
-- [x] TDB ↔ calendar date conversion, with input validation
-- [x] Rotation matrices and general reference-frame transforms
-- [ ] Body rotation: IAU pole and prime-meridian models, and Earth rotation
-      from UT1
-- [ ] Geodetic coordinates (WGS-84), local ENU frames and launch sites
-- [ ] Loader diagnostics: line-numbered errors, strict parsing and
-      required-field checks
-- [ ] A scenario runner built on the rails system, with CSV telemetry
+The detailed Phase 0 checklist, including the remaining body-rotation and
+geodesy work, is under [Phase Checklists](#phase-checklists).
 
 ## Roadmap
 
@@ -122,7 +114,7 @@ phase begins.
 
 | Phase | Scope | Milestone | Status |
 |:---:|---|---|---|
-| 0 | Physics kernel | Validated N-body solar system with planetary rails | 🟡 In progress |
+| 0 | Physics kernel | Validated N-body solar system with planetary rails, time systems and body-fixed frames | 🟡 In progress |
 | 1 | Rigid-body vehicle | A fixed two-stage vehicle flies from the pad to orbit under the N-body kernel, as a 6-DOF rigid body with an atmosphere and drag | ⚪ Planned |
 | 2 | Parametric design | Vehicles are defined by geometry and materials, and mass properties are integrated from that geometry | ⚪ Planned |
 | 3 | Environment | Atmosphere, aeroheating, solar flux and eclipse produce physical loads on the vehicle | ⚪ Planned |
@@ -130,6 +122,189 @@ phase begins.
 | 5 | Failure modeling | Margin exhaustion produces deterministic, traceable failures with physical consequences | ⚪ Planned |
 | 6 | Mission analysis | Multi-body transfer design and analysis, with numerically sound long-duration propagation | ⚪ Planned |
 | 7 | Design environment | A graphical interface for building vehicles, running missions and reviewing margins and results | ⚪ Planned |
+
+## Phase Checklists
+
+Items are checked off as they are implemented and pass their validation
+tests. Each phase's validation items are what decides that its milestone has
+been reached.
+
+### Phase 0 — Physics kernel
+
+*Solar system and integration*
+- [x] Vector math, physical constants and SI units throughout
+- [x] Solar system definition files with Horizons states, converted to SI on load
+- [x] 19-body model: Sun, planets, major moons, Ceres, Pallas, Vesta
+- [x] Pairwise Newtonian gravity with J2 about each parent's IAU pole, with
+      the reaction on the parent
+- [x] Yoshida 4th-order symplectic integrator at a fixed 75 s step
+- [x] Energy and momentum diagnostics
+- [x] Validation against JPL Horizons
+
+*Planetary rails*
+- [x] Per-body sampling strides chosen against an error budget
+- [x] Ring-buffer tracks over a rolling window (1 year back, 2 years ahead)
+- [x] Cubic Hermite interpolation, verified against direct integration
+- [x] Body accelerations at any time from gravity at interpolated positions
+- [x] Budgeted incremental advance, checkpoints, and jumps to any epoch
+
+*Time*
+- [x] Calendar date ↔ TDB seconds since J2000, with input validation
+- [ ] ΔT table and UT1 for Earth rotation
+- [ ] UTC → TAI → TT → TDB chain with leap seconds, for historical launch dates
+
+*Reference frames and rotation*
+- [x] Rotation matrices (Mat3) in the frame convention
+- [x] General frame transform: positions, velocities (with the ω × r term)
+      and directions; frames rigidly attached to a parent
+- [ ] IAU rotation models: pole and prime meridian (α₀, δ₀, W) for every body
+- [ ] Periodic rotation terms where they matter (the Moon first)
+- [ ] Earth rotation from the Earth Rotation Angle (UT1)
+- [ ] Body-centered inertial, body-fixed and ENU frame builders on the rails
+- [ ] Reference ellipsoids (WGS-84 for Earth); geodetic ↔ body-fixed conversion
+- [ ] Launch-site data file
+
+*Validation*
+- [ ] Sidereal-day return of a surface point; 465.1 m/s equatorial speed
+- [ ] Geodetic round trips within 1 mm, checked against MATLAB
+- [ ] A launch pad's inertial track over one day matches the expected circle
+
+**Milestone:** a validated N-body solar system on rails, with time systems
+and body-fixed frames, ready for a vehicle.
+
+### Phase 1 — Rigid-body vehicle
+
+*Infrastructure*
+- [ ] Scenario files and a headless scenario runner
+- [ ] CSV telemetry logger with named channels and units, for MATLAB analysis
+
+*Vehicle state and dynamics*
+- [ ] Vehicle state: position, velocity, attitude quaternion, angular rate, mass
+- [ ] Flight states: clamped on the pad, flying, landed, crashed
+- [ ] Integration relative to the primary body, with the indirect term from
+      the rails, and switching primaries at sphere-of-influence crossings
+- [ ] Gravity from every rails body plus the primary's J2
+- [ ] RK4 for powered flight, Dormand–Prince 5(4) for coasts, and
+      time- and state-triggered events
+- [ ] 6-DOF rotational dynamics (Euler's equations) with a fixed inertia per stage
+
+*Passive vehicle validation*
+- [ ] Two-body orbit against an independent Kepler propagation
+- [ ] J2 nodal regression against the analytic rate
+- [ ] Full-rails perturbations; RK4 convergence order
+
+*Fixed propulsion and staging*
+- [ ] Engines from tabulated thrust and Isp against ambient pressure
+- [ ] Propellant flow, burnout, and staging events
+- [ ] Thrust vector control through engine gimbal
+
+*Atmosphere and aerodynamics*
+- [ ] US Standard Atmosphere 1976, rotating with the planet
+- [ ] Drag from C_D(Mach) tables; dynamic pressure, Mach and max-Q
+
+*Guidance and control*
+- [ ] Separate guidance, navigation and control loops at a fixed rate
+- [ ] Vertical rise, pitch kick, gravity turn, closed-loop steering, cutoff
+      and circularization
+- [ ] Δv loss accounting: gravity, drag and steering
+
+*Validation*
+- [ ] Ascent compared against an independent MATLAB ascent simulation
+- [ ] 200 km target orbit reached within ±5 km and 0.1° inclination
+- [ ] Δv budget closes within 0.1%
+
+**Milestone:** a fixed two-stage vehicle flies from the pad to orbit.
+
+### Phase 2 — Parametric design
+
+*Data*
+- [ ] Loader diagnostics: line-numbered errors, strict number parsing, exact
+      value counts, required and paired fields, plausibility checks
+- [ ] Table-driven key handling so new data fields are one entry each
+- [ ] Material database: density, strength, stiffness and temperature limits
+- [ ] Propellant database and offline-generated combustion (CEA) tables
+- [ ] Versioned vehicle definition format
+
+*Structures and mass properties*
+- [ ] Parametric tanks, interstages, fairings and adapters from geometry
+- [ ] Wall thickness from pressure (hoop stress) and margin requirements
+- [ ] Mass, center of gravity and inertia tensor integrated from geometry
+- [ ] Mass properties that update as propellant drains
+- [ ] Cost estimates from geometry, materials and manufacturing assumptions
+
+*Engines*
+- [ ] Ideal-nozzle performance from O/F, chamber pressure, area ratio and
+      throat area
+- [ ] Thrust and Isp against ambient pressure; nozzle flow-separation check
+
+*Validation*
+- [ ] Isp calibrated against historical engines
+- [ ] Tank geometry and mass against reference designs
+- [ ] Center-of-gravity travel during burns; Tsiolkovsky check to 1e-6
+
+**Milestone:** vehicles are defined by geometry and materials, and their
+mass properties come from that geometry.
+
+### Phase 3 — Environment
+
+- [ ] Atmosphere above 86 km and its response to solar and geomagnetic activity
+- [ ] Aerodynamic coefficients from vehicle geometry
+- [ ] Aerodynamic heating: stagnation-point and distributed heat flux
+- [ ] Solar flux, planetary albedo and infrared
+- [ ] Eclipse and shadow geometry (umbra and penumbra)
+- [ ] Space weather inputs: solar activity indices and particle environment
+- [ ] Structural loads from thrust, aerodynamics and inertia
+- [ ] Validation of heating and loads against reference flight data
+
+**Milestone:** the environment produces physical loads on the vehicle.
+
+### Phase 4 — Subsystem models
+
+- [ ] Propulsion: feed system, tank pressurization and ullage
+- [ ] Structures: load margins at each structural element
+- [ ] Thermal: node model with conduction, radiation and heating inputs
+- [ ] Power: solar arrays, batteries and loads
+- [ ] GN&C: sensors with noise and bias, a navigation filter, actuator limits
+- [ ] Every subsystem reports its live operating margins in telemetry
+
+**Milestone:** propulsion, structures, thermal, power and GN&C each report
+live margins.
+
+### Phase 5 — Failure modeling
+
+- [ ] Failure criteria tied to physical margins
+- [ ] Deterministic, seeded stochastic effects so every run is reproducible
+- [ ] Failure consequences that propagate through the vehicle
+- [ ] A failure log tracing each failure to its cause, time and value
+- [ ] Fault injection for test and analysis
+- [ ] Exact replay of any run from its inputs
+
+**Milestone:** margin exhaustion produces deterministic, traceable failures
+with physical consequences.
+
+### Phase 6 — Mission analysis
+
+- [ ] Lambert solver and porkchop plots for transfer design
+- [ ] Maneuver planning and optimization
+- [ ] Higher-order gravity fields and solar radiation pressure
+- [ ] Numerically sound long-duration propagation
+- [ ] Optional JPL DE440 ephemeris alongside the integrated solar system
+- [ ] Historical mission reconstruction compared against the flight record
+
+**Milestone:** multi-body transfers can be designed and analyzed with
+numerically sound long-duration propagation.
+
+### Phase 7 — Design environment
+
+- [ ] raylib rendering with a floating origin and multiple depth passes
+- [ ] Procedural meshes from vehicle geometry; chase, free and map cameras
+- [ ] Vehicle designer with live performance readouts
+- [ ] Mission setup, flight controls and time warp
+- [ ] Margin dashboards, trajectory plots and run playback
+- [ ] Save and load that reproduce a run exactly
+
+**Milestone:** a graphical interface for building vehicles, running missions
+and reviewing margins and results.
 
 ---
 
