@@ -3,14 +3,23 @@
 #include "core/sim_time.h"
 #include "core/constants.h"
 
-bool isLeap(int year) {
-	return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
-}	
+namespace {
+	bool isLeap(int year) {
+		return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+	}	
+}
 
-double TDBFromGregorian(size_t year, size_t month, size_t day, size_t hr, size_t min, double sec) {
-	if(month > 12) throw std::invalid_argument("no such month");
+double TDBFromGregorian(int year, int month, int day, int hr, int min, double sec) {
+	
+	if(month > 12 || month < 1) throw std::invalid_argument("no such month");
 	static constexpr int lengths[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-	if(day > lengths[month]) throw std::invalid_argument("month length mismatch");
+	if(day < 1) throw std::invalid_argument("no such day");
+	if(day > lengths[month] && (!(month == 2) || !(isLeap(year)) || !(day == 29))) {
+		throw std::invalid_argument("month length mismatch");
+	}
+	if(hour < 0 || hour > 23) throw std::invalid_argument("no such hour");
+	if(minute < 0 || minute > 59) throw std::invalid_argument("no such minute");
+	if(second < 0 || second > 60) throw std::invalid_argument("no such second");
 	int64_t days = 0;
 	
 	if(year >= 2000) {
