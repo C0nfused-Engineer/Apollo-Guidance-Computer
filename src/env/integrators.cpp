@@ -36,7 +36,9 @@ std::vector<BodyState> lfDKDIntegrator(const SolarSystem& sol, const std::vector
 }
 
 std::vector<BodyState> yoshida4(const SolarSystem& sol, const std::vector<BodyState>& state, double dt) {
-	static const double c = std::cbrt(2.0);
+	// cbrt(2) as an exact literal: compilers and math libraries disagree on
+	// std::cbrt(2.0) by one ulp, which breaks bit-for-bit determinism
+	static const double c = 0x1.428a2f98d728bp+0;
 	double w1 = 1.0/(2.0-c);
 	double w0 = -c/(2.0-c);
 	

@@ -69,6 +69,10 @@ INCLUDES := -Isrc
 DEPFLAGS  = -MMD -MP
 
 # Never add -ffast-math: it breaks bit-for-bit determinism.
+# -ffp-contract=off stops the compiler fusing a*b+c into FMA instructions
+# (GCC does this by default with -march=native), which rounds differently.
+FPFLAGS := -ffp-contract=off
+
 ifeq ($(BUILD),release)
   OPT := -O3 -DNDEBUG
 else ifeq ($(BUILD),debug)
@@ -89,7 +93,7 @@ ifeq ($(STATIC),1)
   endif
 endif
 
-CXXFLAGS := $(CXXSTD) $(WARNINGS) $(OPT) $(INCLUDES) $(EXTRA_CXXFLAGS)
+CXXFLAGS := $(CXXSTD) $(WARNINGS) $(OPT) $(FPFLAGS) $(INCLUDES) $(EXTRA_CXXFLAGS)
 LDLIBS   := -lm
 
 # ---------------------------------------------------------------- sources
