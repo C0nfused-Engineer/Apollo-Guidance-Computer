@@ -5,7 +5,7 @@
 #include <algorithm>
 #include "env/diagnostics.h"
 #include "env/solar_system.h"
-#include "env/body.h"
+#include "env/body_info.h"
 #include "env/rails.h"
 #include "env/integrators.h"
 #include "core/int_math.h"
@@ -34,15 +34,15 @@ double totalEnergy(const SolarSystem& s, const std::vector<StateVector>& states)
 	for(size_t i = 0; i < states.size(); i++) {
 		const StateVector& body = states[i];
 		const BodyInfo& bodyI = s.getInfo(static_cast<int>(i)); 
-		if(bodyI.parentIndex != noParent && s.getInfo(bodyI.parentIndex).j2 != -1) {
+		if(bodyI.parentIndex != noParent && s.getInfo(bodyI.parentIndex).oblateness) {
 			const StateVector& parent = states[bodyI.parentIndex];
 			const BodyInfo& parentI = s.getInfo(bodyI.parentIndex);
 			Vec3 r = body.position - parent.position;
 			double r2 = r.dot(r);
 			Vec3 rUnit = r.normal();
-			double sinLat = rUnit.dot(parentI.poleVec);
+			double sinLat = rUnit.dot(parentI.oblateness->poleVec);
 			
-			PEj2 += (bodyI.mu*parentI.j2Coefficient*(3*sinLat*sinLat - 1))/(3*r2*r.mag());
+			PEj2 += (bodyI.mu*parentI.oblateness->j2Coefficient*(3*sinLat*sinLat - 1))/(3*r2*r.mag());
 		}
 	}
 	

@@ -2,6 +2,8 @@
 #ifndef STATE_H
 #define STATE_H
 
+#include "core/vec3.h"
+
 struct StateVector {
 	Vec3 position; // holds position in state, and velocity in derivative
 	Vec3 velocity; // holds velocity in state, and acceleration in derivative

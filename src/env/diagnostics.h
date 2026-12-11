@@ -3,7 +3,7 @@
 #define DIAGNOSTICS_H
 
 #include "env/solar_system.h"
-#include "env/body.h"
+#include "env/body_info.h"
 #include "core/vec3.h"
 #include "env/rails.h"
 

@@ -1,10 +1,12 @@
 // system_loader.cpp
 #include <stdexcept>
+#include <cmath>
+#include <optional>
 #include <fstream>
 #include <sstream>
 #include "env/system_loader.h"
 #include "env/solar_system.h"
-#include "env/body.h"
+#include "env/body_info.h"
 #include "core/sim_time.h"
 #include "core/constants.h"
 
@@ -28,6 +30,9 @@ SolarSystem buildFromFile(const std::string& loadPath) {
 	std::string line;
 	BodyInfo info;
 	StateVector state;
+	// J2 inputs are collected per block and assembled at "}"
+	std::optional<double> j2, refrad;
+	std::optional<Vec3> pole;
 	while(std::getline(file, line)) {		
 		std::vector<std::string> tokens = splitLine(line);
 		if(tokens.empty()) continue;
@@ -39,12 +44,26 @@ SolarSystem buildFromFile(const std::string& loadPath) {
 		if(key == "{") {
 			info = {};
 			state = {};
+			j2.reset();
+			refrad.reset();
+			pole.reset();
 		} else if(key == "}") {
 			if(info.name.empty() || info.naifId == -1 || std::isnan(info.mu)) {
 				throw std::runtime_error("malformed fields in system file");
 			}
-			if(info.j2 != -1 && info.referenceRadius != -1) {
-				info.j2Coefficient = (3.0/2.0)*info.j2*info.mu*info.referenceRadius*info.referenceRadius;
+			if(j2.has_value() != refrad.has_value()) {
+				throw std::runtime_error("j2 and refrad must be given together (" + info.name + ")");
+			}
+			if(j2) {
+				if(!pole) {
+					throw std::runtime_error("j2 requires a pole line (" + info.name + ")");
+				}
+				Oblateness ob;
+				ob.poleVec = *pole;
+				ob.j2 = *j2;
+				ob.referenceRadius = *refrad;
+				ob.j2Coefficient = (3.0/2.0)*ob.j2*info.mu*ob.referenceRadius*ob.referenceRadius;
+				info.oblateness = ob;
 			}
 			
 			sys.addBody(info, state);
@@ -74,11 +93,11 @@ SolarSystem buildFromFile(const std::string& loadPath) {
 			double RA = std::stod(tokens[1]) * constants::deg_to_rad;
 			double DEC = std::stod(tokens[2]) * constants::deg_to_rad;
 			
-			info.poleVec = Vec3(std::cos(DEC)*std::cos(RA), std::cos(DEC)*std::sin(RA), std::sin(DEC));
+			pole = Vec3(std::cos(DEC)*std::cos(RA), std::cos(DEC)*std::sin(RA), std::sin(DEC));
 		} else if(key == "j2") {
-			info.j2 = std::stod(tokens[1]);
+			j2 = std::stod(tokens[1]);
 		} else if(key == "refrad") {
-			info.referenceRadius = std::stod(tokens[1]) * 1e3;
+			refrad = std::stod(tokens[1]) * 1e3;
 		} else if(key == "position") {
 			if(tokens.size() < 4) {
 				throw std::runtime_error("position line does not contain 3 entries");

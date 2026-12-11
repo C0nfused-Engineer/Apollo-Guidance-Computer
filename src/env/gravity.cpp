@@ -3,7 +3,7 @@
 #include <cmath>
 #include "env/gravity.h"
 #include "env/solar_system.h"
-#include "env/body.h"
+#include "env/body_info.h"
 
 std::vector<StateVector> gravitation(const SolarSystem& s, const std::vector<StateVector>& state) {
 	const size_t n = state.size();
@@ -36,15 +36,15 @@ std::vector<StateVector> gravitation(const SolarSystem& s, const std::vector<Sta
 	for(size_t i = 0; i < n; i++) {
 		const StateVector& body = state[i];
 		const BodyInfo& bodyI = s.getInfo(static_cast<int>(i)); 
-		if(bodyI.parentIndex != noParent && s.getInfo(bodyI.parentIndex).j2 != -1) {
+		if(bodyI.parentIndex != noParent && s.getInfo(bodyI.parentIndex).oblateness) {
 			const StateVector& parent = state[bodyI.parentIndex];
 			const BodyInfo& parentI = s.getInfo(bodyI.parentIndex);
 			Vec3 r = body.position - parent.position;
 			double r2 = r.dot(r);
 			Vec3 rUnit = r.normal();
-			double sinLat = rUnit.dot(parentI.poleVec);
+			double sinLat = rUnit.dot(parentI.oblateness->poleVec);
 			
-			Vec3 aJ2 = -(parentI.j2Coefficient/(r2*r2))*((1 - 5*sinLat*sinLat)*rUnit + 2*sinLat*parentI.poleVec);
+			Vec3 aJ2 = -(parentI.oblateness->j2Coefficient/(r2*r2))*((1 - 5*sinLat*sinLat)*rUnit + 2*sinLat*parentI.oblateness->poleVec);
 			
 			deriv[i].velocity += aJ2;
 			deriv[bodyI.parentIndex].velocity -= (bodyI.mu/parentI.mu)*aJ2;

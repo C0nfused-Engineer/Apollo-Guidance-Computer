@@ -7,7 +7,7 @@
 #include <map>
 #include "core/vec3.h"
 #include "env/solar_system.h"
-#include "env/body.h"
+#include "env/body_info.h"
 #include "core/int_math.h"
 
 struct Sample {

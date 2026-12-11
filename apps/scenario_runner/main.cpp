@@ -11,7 +11,7 @@
 #include <cmath>
 #include <cstdio>
 
-using Integrator = std::vector<BodyState> (*)(const SolarSystem&, const std::vector<BodyState>&, double);
+using Integrator = std::vector<StateVector> (*)(const SolarSystem&, const std::vector<StateVector>&, double);
 
 int main(int /*argc*/, char* /*argv*/[]) {
 	SolarSystem sys = buildFromFile("data/systems/j2000.sys");
@@ -38,7 +38,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
 	int step = 0;
 	Integrator I = yoshida4;
 	while(step < stepTotal) {
-		std::vector<BodyState> next = I(sys, sys.getStates(), sys.dt);
+		std::vector<StateVector> next = I(sys, sys.getStates(), sys.dt);
 		sys.setStates(next);
 		
 		if((step + 1) % stepsPerDay == 0) {
