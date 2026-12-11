@@ -39,3 +39,18 @@ TEST(indexOf_throw) {
 	
 	CHECK(thrown);	
 }
+TEST(oblateness_present_only_with_j2) {
+	SolarSystem s = buildFromFile("data/systems/j2000.sys");
+	
+	const BodyInfo& earth = s.getInfo(s.indexOf(399));
+	CHECK(earth.oblateness.has_value());
+	CHECK_NEAR(earth.oblateness->j2, 1.082627e-3, 1e-12);
+	CHECK_NEAR(earth.oblateness->poleVec.mag(), 1.0, 1e-15);
+	double R = earth.oblateness->referenceRadius;
+	CHECK_NEAR(earth.oblateness->j2Coefficient, 1.5 * 1.082627e-3 * earth.mu * R * R, 1e-3);
+	
+	// Phobos, Deimos and Pallas have a pole but no j2 line
+	CHECK(!s.getInfo(s.indexOf(401)).oblateness.has_value());
+	CHECK(!s.getInfo(s.indexOf(402)).oblateness.has_value());
+	CHECK(!s.getInfo(s.indexOf(2000002)).oblateness.has_value());
+}

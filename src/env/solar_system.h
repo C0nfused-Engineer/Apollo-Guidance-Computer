@@ -9,7 +9,8 @@
 #include <stdexcept>
 #include <utility>
 #include "core/vec3.h"
-#include "env/body.h"
+#include "core/state.h"
+#include "env/body_info.h"
 
 struct SolarSystem {
 	private:

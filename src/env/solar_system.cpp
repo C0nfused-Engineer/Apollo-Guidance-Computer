@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <utility>
 #include "env/solar_system.h"
-#include "env/body.h"
+#include "env/body_info.h"
 #include "core/vec3.h"
 
 int SolarSystem::addBody(BodyInfo info, StateVector state) {
