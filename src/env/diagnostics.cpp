@@ -5,6 +5,7 @@
 #include <algorithm>
 #include "env/diagnostics.h"
 #include "env/solar_system.h"
+#include "env/body.h"
 #include "env/rails.h"
 #include "env/integrators.h"
 #include "core/int_math.h"

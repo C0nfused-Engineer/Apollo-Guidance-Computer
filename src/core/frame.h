@@ -5,6 +5,7 @@
 #include "core/mat3.h"
 #include "core/vec3.h"
 #include "env/solar_system.h"
+#include "env/body.h"
 
 struct Frame {
 	double t = 0.0;

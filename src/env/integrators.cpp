@@ -4,6 +4,7 @@
 #include "env/integrators.h"
 #include "env/gravity.h"
 #include "env/solar_system.h"
+#include "env/body.h"
 
 namespace {
 	void drift(std::vector<BodyState>& s, double dt) {

@@ -6,6 +6,7 @@
 #include <iterator>
 #include "env/rails.h"
 #include "env/solar_system.h"
+#include "env/body.h"
 #include "env/integrators.h"
 #include "core/vec3.h"
 #include "core/constants.h"

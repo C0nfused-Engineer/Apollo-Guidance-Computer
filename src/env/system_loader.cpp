@@ -3,6 +3,8 @@
 #include <fstream>
 #include <sstream>
 #include "env/system_loader.h"
+#include "env/solar_system.h"
+#include "env/body.h"
 #include "core/sim_time.h"
 #include "core/constants.h"
 

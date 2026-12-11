@@ -3,6 +3,7 @@
 #define INTEGRATORS_H
 
 #include <vector>
+#include "env/body.h"
 #include "env/solar_system.h"
 
 std::vector<BodyState> lfDKDIntegrator(const SolarSystem& sol, const std::vector<BodyState>& states, double dt);
