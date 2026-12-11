@@ -21,12 +21,12 @@ TEST(hermite_endpoints) {
 	double h = 300.0;
 	
 	// tau = 0 must return sample 0 exactly
-	BodyState s0 = interpolate(a, b, h, 0.0);
+	StateVector s0 = interpolate(a, b, h, 0.0);
 	CHECK(s0.position.x() == 1.0 && s0.position.y() == 2.0 && s0.position.z() == 3.0);
 	CHECK(s0.velocity.x() == 4.0 && s0.velocity.y() == 5.0 && s0.velocity.z() == 6.0);
 	
 	// tau = 1 returns sample 1 (to rounding)
-	BodyState s1 = interpolate(a, b, h, 1.0);
+	StateVector s1 = interpolate(a, b, h, 1.0);
 	CHECK_NEAR(s1.position.x(), -7.0, 1e-9);
 	CHECK_NEAR(s1.position.y(), 8.0, 1e-9);
 	CHECK_NEAR(s1.position.z(), -9.0, 1e-9);
@@ -45,7 +45,7 @@ TEST(hermite_cubic_exact) {
 	
 	for(double tau : {0.1, 0.3, 0.5, 0.75, 0.9}) {
 		double t = tau * h;
-		BodyState s = interpolate(a, b, h, tau);
+		StateVector s = interpolate(a, b, h, tau);
 		CHECK_NEAR(s.position.x(), cx(t), 1e-9);
 		CHECK_NEAR(s.position.y(), cy(t), 1e-9);
 		CHECK_NEAR(s.velocity.x(), cxv(t), 1e-9);
@@ -61,7 +61,7 @@ TEST(hermite_cubic_offset) {
 	Sample a = cubicSample(t0);
 	Sample b = cubicSample(t0 + h);
 	
-	BodyState s = interpolate(a, b, h, 0.4);
+	StateVector s = interpolate(a, b, h, 0.4);
 	double t = t0 + 0.4 * h;
 	CHECK_NEAR(s.position.x(), cx(t), 1e-9);
 	CHECK_NEAR(s.position.y(), cy(t), 1e-9);
@@ -78,7 +78,7 @@ TEST(hermite_linear_motion) {
 	Sample b{p0 + h * v, v};
 	
 	for(double tau : {0.0, 0.25, 0.5, 0.8}) {
-		BodyState s = interpolate(a, b, h, tau);
+		StateVector s = interpolate(a, b, h, tau);
 		CHECK_NEAR(s.position.x(), 100.0 + 3.0 * tau * h, 1e-9);
 		CHECK_NEAR(s.position.y(), -50.0 - 2.0 * tau * h, 1e-9);
 		CHECK_NEAR(s.position.z(), 7.0 + 0.5 * tau * h, 1e-9);

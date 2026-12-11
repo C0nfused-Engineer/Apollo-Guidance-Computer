@@ -6,7 +6,7 @@
 #include "env/body.h"
 #include "env/solar_system.h"
 
-std::vector<BodyState> lfDKDIntegrator(const SolarSystem& sol, const std::vector<BodyState>& states, double dt);
-std::vector<BodyState> yoshida4(const SolarSystem& sol, const std::vector<BodyState>& state, double dt);
+std::vector<StateVector> lfDKDIntegrator(const SolarSystem& sol, const std::vector<StateVector>& states, double dt);
+std::vector<StateVector> yoshida4(const SolarSystem& sol, const std::vector<StateVector>& state, double dt);
 
 #endif

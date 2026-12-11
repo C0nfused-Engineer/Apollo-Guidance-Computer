@@ -133,7 +133,7 @@ TEST(advance_long_run) {
 	// Four years, one day at a time. The tracks hold about three years,
 	// so every slot of every ring buffer is overwritten at least once.
 	Rail r = freshRail();
-	std::vector<BodyState> out;
+	std::vector<StateVector> out;
 	
 	const long long days = 4 * 365;
 	const long long behind = 360 * stepsPerDay;

@@ -19,9 +19,9 @@
 #include "env/system_loader.h"
 #include "env/integrators.h"
 
-static uint64_t hashStates(const std::vector<BodyState>& states) {
+static uint64_t hashStates(const std::vector<StateVector>& states) {
 	uint64_t h = 14695981039346656037ull; // FNV-1a 64-bit offset basis
-	for(const BodyState& b : states) {
+	for(const StateVector& b : states) {
 		const double v[6] = {
 			b.position.x(), b.position.y(), b.position.z(),
 			b.velocity.x(), b.velocity.y(), b.velocity.z()
@@ -50,7 +50,7 @@ TEST(determinism_1yr_hash) {
 	const long long steps = std::llround(constants::julian_sec_year / s.dt);
 	CHECK(steps == 420768);
 
-	std::vector<BodyState> st = s.getStates();
+	std::vector<StateVector> st = s.getStates();
 	for(long long i = 0; i < steps; i++) {
 		st = yoshida4(s, st, s.dt);
 	}
@@ -65,8 +65,8 @@ TEST(determinism_repeat_run) {
 	SolarSystem s = buildFromFile("data/systems/j2000.sys");
 	s.dt = 75.0;
 
-	std::vector<BodyState> a = s.getStates();
-	std::vector<BodyState> b = s.getStates();
+	std::vector<StateVector> a = s.getStates();
+	std::vector<StateVector> b = s.getStates();
 	for(int i = 0; i < 10000; i++) a = yoshida4(s, a, s.dt);
 	for(int i = 0; i < 10000; i++) b = yoshida4(s, b, s.dt);
 

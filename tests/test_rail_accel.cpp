@@ -1,8 +1,8 @@
 // test_rail_accel.cpp - body accelerations from the rails
 //
 // Expects these on Rail (rename here if yours differ):
-//   void lookupAllWithAccelStep(std::vector<BodyState>& states, std::vector<Vec3>& accel, long long step, double frac) const;
-//   void lookupAllWithAccelTime(std::vector<BodyState>& states, std::vector<Vec3>& accel, double t) const;
+//   void lookupAllWithAccelStep(std::vector<StateVector>& states, std::vector<Vec3>& accel, long long step, double frac) const;
+//   void lookupAllWithAccelTime(std::vector<StateVector>& states, std::vector<Vec3>& accel, double t) const;
 //   Vec3 accelerationTime(int body, double t) const;
 #include <cmath>
 #include <limits>
@@ -24,8 +24,8 @@ static SolarSystem freshSystem() {
 }
 
 // Acceleration slot of the gravitation() derivative, as plain vectors
-static std::vector<Vec3> trueAccel(const SolarSystem& s, const std::vector<BodyState>& states) {
-	std::vector<BodyState> d = gravitation(s, states);
+static std::vector<Vec3> trueAccel(const SolarSystem& s, const std::vector<StateVector>& states) {
+	std::vector<StateVector> d = gravitation(s, states);
 	std::vector<Vec3> a(d.size());
 	for(size_t i = 0; i < d.size(); i++) a[i] = d[i].velocity;
 	return a;
@@ -44,7 +44,7 @@ TEST(accel_exact_at_common_sample_forward) {
 		s.setStates(yoshida4(s, s.getStates(), s.dt));
 	}
 
-	std::vector<BodyState> states;
+	std::vector<StateVector> states;
 	std::vector<Vec3> accel;
 	r.lookupAllWithAccelStep(states, accel, target, 0.0);
 	std::vector<Vec3> expected = trueAccel(s, s.getStates());
@@ -60,12 +60,12 @@ TEST(accel_exact_at_common_sample_backward) {
 	SolarSystem s = freshSystem();
 
 	const long long target = -1024;
-	std::vector<BodyState> local = s.getStates();
+	std::vector<StateVector> local = s.getStates();
 	for(long long k = 0; k > target; k--) {
 		local = yoshida4(s, local, -s.dt);
 	}
 
-	std::vector<BodyState> states;
+	std::vector<StateVector> states;
 	std::vector<Vec3> accel;
 	r.lookupAllWithAccelStep(states, accel, target, 0.0);
 	std::vector<Vec3> expected = trueAccel(s, local);
@@ -79,7 +79,7 @@ TEST(accel_states_match_lookup_all) {
 	// The states it hands back are the same ones lookupAllStep gives
 	Rail& r = j2000Rail();
 
-	std::vector<BodyState> states, plain;
+	std::vector<StateVector> states, plain;
 	std::vector<Vec3> accel;
 	r.lookupAllWithAccelStep(states, accel, 12345, 0.3);
 	r.lookupAllStep(plain, 12345, 0.3);
@@ -107,7 +107,7 @@ TEST(accel_between_samples) {
 	const int moon = s.indexOf(301);
 
 	double worstAll = 0.0, worstSun = 0.0, worstEarth = 0.0, worstMoon = 0.0;
-	std::vector<BodyState> states;
+	std::vector<StateVector> states;
 	std::vector<Vec3> accel;
 
 	for(long long k = 1; k <= 3000; k++) {
@@ -137,7 +137,7 @@ TEST(accel_earth_magnitude_and_direction) {
 	Rail& r = j2000Rail();
 	SolarSystem s = freshSystem();
 
-	std::vector<BodyState> states;
+	std::vector<StateVector> states;
 	std::vector<Vec3> accel;
 	r.lookupAllWithAccelTime(states, accel, r.sys.epoch0);
 
@@ -155,7 +155,7 @@ TEST(accel_momentum_balance) {
 	// Every pull has an equal and opposite reaction, J2 included,
 	// so the sum of mu_i * a_i is zero up to rounding
 	Rail& r = j2000Rail();
-	std::vector<BodyState> states;
+	std::vector<StateVector> states;
 	std::vector<Vec3> accel;
 
 	for(long long step : {0LL, 5000LL, -7777LL, 123456LL}) {
@@ -181,7 +181,7 @@ TEST(accel_continuous_across_sample) {
 	Rail& r = j2000Rail();
 
 	for(long long n : {1024LL * 3, -1024LL * 7, 1024LL * 100}) {
-		std::vector<BodyState> sL, sR;
+		std::vector<StateVector> sL, sR;
 		std::vector<Vec3> aL, aR;
 		r.lookupAllWithAccelStep(sL, aL, n - 1, 1.0 - 1e-9);
 		r.lookupAllWithAccelStep(sR, aR, n, 0.0);
@@ -202,7 +202,7 @@ TEST(accel_matches_velocity_derivative) {
 	for(double steps : {12345.3, 50000.7, -33333.1}) {
 		double t = r.sys.epoch0 + steps * r.sys.dt;
 
-		std::vector<BodyState> plus, minus, states;
+		std::vector<StateVector> plus, minus, states;
 		std::vector<Vec3> accel;
 		r.lookupAllTime(plus, t + d);
 		r.lookupAllTime(minus, t - d);
@@ -221,7 +221,7 @@ TEST(accel_time_matches_step) {
 	Rail& r = j2000Rail();
 
 	for(long long k : {0LL, 1LL, -1LL, 4096LL, -50000LL, 300000LL}) {
-		std::vector<BodyState> sS, sT;
+		std::vector<StateVector> sS, sT;
 		std::vector<Vec3> aS, aT;
 		r.lookupAllWithAccelStep(sS, aS, k, 0.0);
 		r.lookupAllWithAccelTime(sT, aT, r.sys.epoch0 + static_cast<double>(k) * r.sys.dt);
@@ -237,7 +237,7 @@ TEST(accel_time_between_steps) {
 	// ends (catches a fraction that is dropped)
 	Rail& r = j2000Rail();
 
-	std::vector<BodyState> s0, s1, sm;
+	std::vector<StateVector> s0, s1, sm;
 	std::vector<Vec3> a0, a1, am;
 	r.lookupAllWithAccelStep(s0, a0, 12345, 0.0);
 	r.lookupAllWithAccelStep(s1, a1, 12346, 0.0);
@@ -254,7 +254,7 @@ TEST(accel_time_frac_rounds_to_one) {
 	Rail& r = j2000Rail();
 	double t = r.sys.epoch0 - 1e-17 * r.sys.dt;
 
-	std::vector<BodyState> states;
+	std::vector<StateVector> states;
 	std::vector<Vec3> accel;
 	bool thrown = false;
 	try { r.lookupAllWithAccelTime(states, accel, t); } catch (const std::exception& e) { thrown = true; }
@@ -265,7 +265,7 @@ TEST(accel_single_matches_all) {
 	Rail& r = j2000Rail();
 	double t = r.sys.epoch0 + 777.25 * r.sys.dt;
 
-	std::vector<BodyState> states;
+	std::vector<StateVector> states;
 	std::vector<Vec3> accel;
 	r.lookupAllWithAccelTime(states, accel, t);
 
@@ -279,7 +279,7 @@ TEST(accel_single_matches_all) {
 TEST(accel_resizes_output) {
 	Rail& r = j2000Rail();
 
-	std::vector<BodyState> smallS(3), bigS(40);
+	std::vector<StateVector> smallS(3), bigS(40);
 	std::vector<Vec3> smallA(3), bigA(40);
 	r.lookupAllWithAccelStep(smallS, smallA, 100, 0.5);
 	r.lookupAllWithAccelStep(bigS, bigA, 100, 0.5);
@@ -292,7 +292,7 @@ TEST(accel_resizes_output) {
 
 TEST(accel_outside_throws) {
 	Rail& r = j2000Rail();
-	std::vector<BodyState> states;
+	std::vector<StateVector> states;
 	std::vector<Vec3> accel;
 
 	bool after = false, before = false;
@@ -305,7 +305,7 @@ TEST(accel_outside_throws) {
 
 TEST(accel_bad_args_throw) {
 	Rail& r = j2000Rail();
-	std::vector<BodyState> states;
+	std::vector<StateVector> states;
 	std::vector<Vec3> accel;
 
 	bool nan = false, inf = false, huge = false, badFrac = false;

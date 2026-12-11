@@ -69,7 +69,7 @@ TEST(checkpoint_matches_samples) {
 	const long long K = Rail::checkpointInterval;
 	
 	// The checkpoint at 0 is the J2000 state
-	const std::vector<BodyState>& c0 = r.checkpoints.at(0);
+	const std::vector<StateVector>& c0 = r.checkpoints.at(0);
 	for(size_t i = 0; i < c0.size(); i++) {
 		CHECK(sameVec(c0[i].position, s.getStates()[i].position));
 		CHECK(sameVec(c0[i].velocity, s.getStates()[i].velocity));
@@ -77,7 +77,7 @@ TEST(checkpoint_matches_samples) {
 	
 	// Every stride divides K, so each track has a sample exactly at a checkpoint
 	for(long long c : {-K, K, 10 * K}) {
-		const std::vector<BodyState>& cs = r.checkpoints.at(c);
+		const std::vector<StateVector>& cs = r.checkpoints.at(c);
 		for(size_t i = 0; i < r.tracks.size(); i++) {
 			const Track& t = r.tracks[i];
 			CHECK(sameVec(cs[i].position, t.get(c / t.stride).pos));
@@ -161,7 +161,7 @@ TEST(jump_before_window) {
 	CHECK(r.checkpoints.begin()->first <= target);
 	CHECK(r.sys.step == target + r.stepsAhead);
 	
-	std::vector<BodyState> out;
+	std::vector<StateVector> out;
 	bool thrown = false;
 	try {
 		r.lookupAllStep(out, target, 0.0);

@@ -18,20 +18,20 @@ struct Frame {
 	Vec3 directionToFrame(Vec3 d) const { return rot * d; }
 	Vec3 directionFromFrame(Vec3 dp) const { return rot.transpose() * dp; }
 	
-	BodyState stateToFrame(const BodyState& s) const {
+	StateVector stateToFrame(const StateVector& s) const {
 		Vec3 rel_r = s.position - r0;
 		Vec3 rel_v = s.velocity - v0;
 		rel_v = rel_v - omega.cross(rel_r);
 		
-		return BodyState{rot * rel_r, rot * rel_v};
+		return StateVector{rot * rel_r, rot * rel_v};
 	}
 
-	BodyState stateFromFrame(const BodyState& sp) const {
+	StateVector stateFromFrame(const StateVector& sp) const {
 		Mat3 rotT = rot.transpose();
 		Vec3 rel_r = rotT * sp.position;
 		Vec3 v = v0 + rotT * sp.velocity + omega.cross(rel_r);
 		
-		return BodyState{r0 + rel_r, v};
+		return StateVector{r0 + rel_r, v};
 	}	
 };
 
@@ -39,7 +39,7 @@ inline Frame attachChild(const Frame& parent, Vec3 offset, Mat3 R_child_parent) 
 	Frame child;	
 	child.t = parent.t;
 	
-	BodyState origin = parent.stateFromFrame(BodyState{offset, Vec3(0.0, 0.0, 0.0)});
+	StateVector origin = parent.stateFromFrame(StateVector{offset, Vec3(0.0, 0.0, 0.0)});
 	child.r0 = origin.position;
 	child.v0 = origin.velocity;
 	

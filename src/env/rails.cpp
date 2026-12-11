@@ -86,7 +86,7 @@ Rail::Rail(SolarSystem s) {
 	lookBackMargin = std::llround(360.0 * constants::sec_day / sys.dt);
 }
 
-void Rail::recordStep(long long step, const std::vector<BodyState>& states) {
+void Rail::recordStep(long long step, const std::vector<StateVector>& states) {
 	if(states.size() != tracks.size()) throw std::invalid_argument("track vector size mismatch");
 	
 	for(size_t i = 0; i < tracks.size(); i++) {
@@ -102,7 +102,7 @@ void Rail::recordStep(long long step, const std::vector<BodyState>& states) {
 	}
 }
 
-void Rail::build(long long start, const std::vector<BodyState>& startState) {
+void Rail::build(long long start, const std::vector<StateVector>& startState) {
 	if(startState.size() != sys.size()) throw std::invalid_argument("state system size mismatch");
 	for(auto& t : tracks) {
 		t.reset();
@@ -113,7 +113,7 @@ void Rail::build(long long start, const std::vector<BodyState>& startState) {
 	
 	recordStep(start, startState);
 	
-	std::vector<BodyState> local = startState;
+	std::vector<StateVector> local = startState;
 	long long current = start;
 	while(current > (start - stepsBehind)) {
 		local = yoshida4(sys, local, -sys.dt);
@@ -135,7 +135,7 @@ std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxSt
 	demand.resize(s.size());
 	
 	const std::vector<BodyInfo>& infos = s.getInfos();
-	const std::vector<BodyState>& states = s.getStates();
+	const std::vector<StateVector>& states = s.getStates();
 	
 	for(size_t i = 0; i < states.size(); i++) {
 		if(infos[i].parentIndex == noParent) continue;
@@ -191,7 +191,7 @@ std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxSt
 	return strides;
 }
 
-BodyState Rail::lookupStep(int body, long long step, double frac) const {
+StateVector Rail::lookupStep(int body, long long step, double frac) const {
 	if(body < 0 || static_cast<size_t>(body) >= tracks.size()) throw std::out_of_range("body index is out of range");
 	if(frac < 0 || frac >= 1) throw std::invalid_argument("fractional step invalid");
 	
@@ -202,7 +202,7 @@ BodyState Rail::lookupStep(int body, long long step, double frac) const {
 	double tau = (static_cast<double>(m) + frac) / static_cast<double>(bodyTrack.stride);
 	if(tau == 0) {
 		Sample s = bodyTrack.get(n);
-		return BodyState{s.pos, s.vel};
+		return StateVector{s.pos, s.vel};
 	}
 	
 	if(!bodyTrack.holds(n) || !bodyTrack.holds(n + 1)) throw std::out_of_range("step is out of range");
@@ -212,7 +212,7 @@ BodyState Rail::lookupStep(int body, long long step, double frac) const {
 	return interpolate(bodyTrack.get(n), bodyTrack.get(n + 1), h, tau);
 }
 
-BodyState Rail::lookupTime(int body, double t) const {
+StateVector Rail::lookupTime(int body, double t) const {
 	long long step;
 	double frac;
 	
@@ -221,7 +221,7 @@ BodyState Rail::lookupTime(int body, double t) const {
 	return lookupStep(body, step, frac);
 }
 
-void Rail::lookupAllStep(std::vector<BodyState>& out, long long step, double frac) const {
+void Rail::lookupAllStep(std::vector<StateVector>& out, long long step, double frac) const {
 	out.resize(sys.size());
 	
 	for(size_t i = 0; i < out.size(); i++) {
@@ -229,7 +229,7 @@ void Rail::lookupAllStep(std::vector<BodyState>& out, long long step, double fra
 	}
 }
 
-void Rail::lookupAllTime(std::vector<BodyState>& out, double t) const {
+void Rail::lookupAllTime(std::vector<StateVector>& out, double t) const {
 	long long step;
 	double frac;
 	
@@ -285,7 +285,7 @@ long long Rail::advanceTime(double t, long long budget) {
 	return advanceStep(step, budget);
 }
 
-void Rail::addCheckpoint(long long step, const std::vector<BodyState>& states) {
+void Rail::addCheckpoint(long long step, const std::vector<StateVector>& states) {
 	checkpoints.try_emplace(step, states);
 }
 
@@ -319,9 +319,9 @@ void Rail::jumpToTime(double t) {
 	jumpToStep(step);
 }
 
-void Rail::lookupAllWithAccelStep(std::vector<BodyState>& statesOut, std::vector<Vec3>& accelOut, long long step, double frac) const {
+void Rail::lookupAllWithAccelStep(std::vector<StateVector>& statesOut, std::vector<Vec3>& accelOut, long long step, double frac) const {
 	lookupAllStep(statesOut, step, frac);
-	std::vector<BodyState> deriv = gravitation(sys, statesOut);
+	std::vector<StateVector> deriv = gravitation(sys, statesOut);
 	
 	accelOut.resize(sys.size());
 	for(size_t i = 0; i < deriv.size(); i++) {
@@ -329,7 +329,7 @@ void Rail::lookupAllWithAccelStep(std::vector<BodyState>& statesOut, std::vector
 	}
 }
 
-void Rail::lookupAllWithAccelTime(std::vector<BodyState>& statesOut, std::vector<Vec3>& accelOut, double t) const {
+void Rail::lookupAllWithAccelTime(std::vector<StateVector>& statesOut, std::vector<Vec3>& accelOut, double t) const {
 	long long step;
 	double frac;
 	
@@ -341,13 +341,13 @@ void Rail::lookupAllWithAccelTime(std::vector<BodyState>& statesOut, std::vector
 Vec3 Rail::accelerationTime(size_t body, double t) const {
 	if(body >= sys.size()) throw std::out_of_range("body index does not exist in system");
 
-	std::vector<BodyState> tempStates;
+	std::vector<StateVector> tempStates;
 	std::vector<Vec3> tempAccel;
 	lookupAllWithAccelTime(tempStates, tempAccel, t);
 	return tempAccel[body];
 }
 
-BodyState interpolate(const Sample& n0, const Sample& n1, double h, double tau) {
+StateVector interpolate(const Sample& n0, const Sample& n1, double h, double tau) {
 	if(h <= 0) throw std::invalid_argument("h must be positive, non-zero");
 	double tau2 = tau * tau;
 	double tau3 = tau2 * tau;
@@ -369,5 +369,5 @@ BodyState interpolate(const Sample& n0, const Sample& n1, double h, double tau) 
 	Vec3 v = h00p * n0.pos + h10p * h * n0.vel + h01p * n1.pos + h11p * h * n1.vel;
 	v = v / h;
 	
-	return BodyState{p, v};
+	return StateVector{p, v};
 }

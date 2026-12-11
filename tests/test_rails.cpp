@@ -252,9 +252,9 @@ TEST(rail_construction) {
 }
 // Fake body states for recording tests: every body's position x = step,
 // so a recorded sample can be checked against the step it came from.
-static std::vector<BodyState> stepStates(size_t bodies, long long step) {
-	std::vector<BodyState> states(bodies);
-	for(BodyState& b : states) {
+static std::vector<StateVector> stepStates(size_t bodies, long long step) {
+	std::vector<StateVector> states(bodies);
+	for(StateVector& b : states) {
 		b.position = Vec3(static_cast<double>(step), 0.0, 0.0);
 	}
 	return states;
@@ -487,7 +487,7 @@ TEST(build_bad_size_throws) {
 	s.dt = 75.0;
 	Rail r(s);
 	
-	std::vector<BodyState> wrong(s.size() - 1);
+	std::vector<StateVector> wrong(s.size() - 1);
 	bool thrown = false;
 	try {
 		r.build(0, wrong);

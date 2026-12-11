@@ -18,7 +18,7 @@ TEST(lookup_at_samples_exact) {
 		int body = static_cast<int>(i);
 		
 		for(long long n : {t.firstSample, -10LL, 0LL, 10LL, t.lastSample}) {
-			BodyState b = r.lookupStep(body, n * t.stride, 0.0);
+			StateVector b = r.lookupStep(body, n * t.stride, 0.0);
 			CHECK(sameVec(b.position, t.get(n).pos));
 			CHECK(sameVec(b.velocity, t.get(n).vel));
 		}
@@ -35,7 +35,7 @@ TEST(lookup_last_sample) {
 		int body = static_cast<int>(i);
 		
 		bool thrown = false;
-		BodyState b{};
+		StateVector b{};
 		try { b = r.lookupStep(body, t.lastSample * t.stride, 0.0); } catch (const std::exception& e) { thrown = true; }
 		CHECK(thrown == false);
 		CHECK(sameVec(b.position, t.get(t.lastSample).pos));
@@ -95,9 +95,9 @@ TEST(lookup_velocity_consistent) {
 	double t = 1000.0 * r.sys.dt + 0.37 * r.sys.dt;
 	for(int naif : {399, 301, 401, 599}) {
 		int body = s.indexOf(naif);
-		BodyState mid = r.lookupTime(body, t);
-		BodyState lo = r.lookupTime(body, t - 1.0);
-		BodyState hi = r.lookupTime(body, t + 1.0);
+		StateVector mid = r.lookupTime(body, t);
+		StateVector lo = r.lookupTime(body, t - 1.0);
+		StateVector hi = r.lookupTime(body, t + 1.0);
 		
 		Vec3 slope = (hi.position - lo.position) / 2.0;
 		CHECK_NEAR(slope.x(), mid.velocity.x(), 1e-3);
@@ -114,8 +114,8 @@ TEST(lookup_continuous_across_sample) {
 	// position within millimetres, velocity within micrometres per second
 	int phobos = s.indexOf(401);
 	long long boundary = 400 * r.tracks[phobos].stride;
-	BodyState before = r.lookupStep(phobos, boundary - 1, 1.0 - 1e-9);
-	BodyState at = r.lookupStep(phobos, boundary, 0.0);
+	StateVector before = r.lookupStep(phobos, boundary - 1, 1.0 - 1e-9);
+	StateVector at = r.lookupStep(phobos, boundary, 0.0);
 	
 	CHECK_NEAR(before.position.x(), at.position.x(), 1e-2);
 	CHECK_NEAR(before.position.y(), at.position.y(), 1e-2);
@@ -137,16 +137,16 @@ TEST(lookup_time_matches_step) {
 		// Whole steps: identical
 		for(long long k : {-5000LL, -3LL, 0LL, 7LL, 12345LL}) {
 			double t = r.sys.epoch0 + static_cast<double>(k) * r.sys.dt;
-			BodyState a = r.lookupTime(body, t);
-			BodyState b = r.lookupStep(body, k, 0.0);
+			StateVector a = r.lookupTime(body, t);
+			StateVector b = r.lookupStep(body, k, 0.0);
 			CHECK(sameVec(a.position, b.position));
 			CHECK(sameVec(a.velocity, b.velocity));
 		}
 		
 		// Between steps: equal to rounding
 		double t = r.sys.epoch0 + (12345.0 + 0.3) * r.sys.dt;
-		BodyState a = r.lookupTime(body, t);
-		BodyState b = r.lookupStep(body, 12345, 0.3);
+		StateVector a = r.lookupTime(body, t);
+		StateVector b = r.lookupStep(body, 12345, 0.3);
 		CHECK_NEAR(a.position.x(), b.position.x(), 1e-3);
 		CHECK_NEAR(a.position.y(), b.position.y(), 1e-3);
 		CHECK_NEAR(a.position.z(), b.position.z(), 1e-3);
@@ -160,8 +160,8 @@ TEST(lookup_time_negative) {
 	// t = -100 s is step -1.333..., which floors to step -2 with frac 2/3.
 	// A plain cast would give step -1 with a negative fraction and throw.
 	int phobos = s.indexOf(401);
-	BodyState a = r.lookupTime(phobos, -100.0);
-	BodyState b = r.lookupStep(phobos, -2, 2.0 / 3.0);
+	StateVector a = r.lookupTime(phobos, -100.0);
+	StateVector b = r.lookupStep(phobos, -2, 2.0 / 3.0);
 	
 	CHECK_NEAR(a.position.x(), b.position.x(), 1e-3);
 	CHECK_NEAR(a.position.y(), b.position.y(), 1e-3);
@@ -176,7 +176,7 @@ TEST(lookup_time_frac_rounds_to_one) {
 	double t = r.sys.epoch0 - 1e-17 * r.sys.dt;
 	
 	bool thrown = false;
-	BodyState a{};
+	StateVector a{};
 	try { a = r.lookupTime(0, t); } catch (const std::exception& e) { thrown = true; }
 	CHECK(thrown == false);
 	CHECK(sameVec(a.position, r.tracks[0].get(0).pos));
@@ -199,12 +199,12 @@ TEST(lookup_time_bad_throws) {
 TEST(lookup_all_step_matches_single) {
 	Rail& r = j2000Rail();
 	
-	std::vector<BodyState> out;
+	std::vector<StateVector> out;
 	r.lookupAllStep(out, 12345, 0.3);
 	
 	CHECK(out.size() == r.tracks.size());
 	for(size_t i = 0; i < out.size(); i++) {
-		BodyState one = r.lookupStep(static_cast<int>(i), 12345, 0.3);
+		StateVector one = r.lookupStep(static_cast<int>(i), 12345, 0.3);
 		CHECK(sameVec(out[i].position, one.position));
 		CHECK(sameVec(out[i].velocity, one.velocity));
 	}
@@ -214,12 +214,12 @@ TEST(lookup_all_time_matches_single) {
 	Rail& r = j2000Rail();
 	
 	double t = r.sys.epoch0 + (12345.0 + 0.3) * r.sys.dt;
-	std::vector<BodyState> out;
+	std::vector<StateVector> out;
 	r.lookupAllTime(out, t);
 	
 	CHECK(out.size() == r.tracks.size());
 	for(size_t i = 0; i < out.size(); i++) {
-		BodyState one = r.lookupTime(static_cast<int>(i), t);
+		StateVector one = r.lookupTime(static_cast<int>(i), t);
 		CHECK(sameVec(out[i].position, one.position));
 		CHECK(sameVec(out[i].velocity, one.velocity));
 	}
@@ -231,7 +231,7 @@ TEST(lookup_all_time_is_between_steps) {
 	// A time 0.3 of the way through a step must not return the state at the
 	// start of the step (catches a fraction that is always 0)
 	double t = r.sys.epoch0 + (12345.0 + 0.3) * r.sys.dt;
-	std::vector<BodyState> between, start;
+	std::vector<StateVector> between, start;
 	r.lookupAllTime(between, t);
 	r.lookupAllStep(start, 12345, 0.0);
 	
@@ -244,7 +244,7 @@ TEST(lookup_all_time_frac_rounds_to_one) {
 	Rail& r = j2000Rail();
 	
 	double t = r.sys.epoch0 - 1e-17 * r.sys.dt;
-	std::vector<BodyState> out;
+	std::vector<StateVector> out;
 	
 	bool thrown = false;
 	try { r.lookupAllTime(out, t); } catch (const std::exception& e) { thrown = true; }
@@ -259,8 +259,8 @@ TEST(lookup_all_resizes_output) {
 	Rail& r = j2000Rail();
 	
 	// The output vector is resized whatever size it arrives with
-	std::vector<BodyState> small(3);
-	std::vector<BodyState> big(50);
+	std::vector<StateVector> small(3);
+	std::vector<StateVector> big(50);
 	r.lookupAllStep(small, 0, 0.0);
 	r.lookupAllTime(big, r.sys.epoch0);
 	
@@ -270,7 +270,7 @@ TEST(lookup_all_resizes_output) {
 
 TEST(lookup_all_time_bad_throws) {
 	Rail& r = j2000Rail();
-	std::vector<BodyState> out;
+	std::vector<StateVector> out;
 	
 	bool nan = false, huge = false;
 	try { r.lookupAllTime(out, std::numeric_limits<double>::quiet_NaN()); } catch (const std::invalid_argument& e) { nan = true; }

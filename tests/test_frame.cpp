@@ -45,10 +45,10 @@ static Frame spinningFrame(double t) {
 }
 
 // A point moving in a straight line in ICRF
-static BodyState movingPoint(double t) {
+static StateVector movingPoint(double t) {
 	Vec3 p(1.2e9 + 7.0e6, -3.4e8 - 2.0e6, 5.6e8 + 4.0e6);
 	Vec3 v(2.7e4, -3.0e3, 2.2e3);
-	return BodyState{p + t * v, v};
+	return StateVector{p + t * v, v};
 }
 
 // ------------------------------------------------------------ default frame
@@ -57,15 +57,15 @@ TEST(frame_default_is_icrf) {
 	Frame f;
 	Vec3 r(1.5e11, -2.0e10, 7.0e9);
 	Vec3 v(-3.0e4, 1.2e3, 4.0e2);
-	BodyState s{r, v};
+	StateVector s{r, v};
 
 	CHECK(sameV(f.positionToFrame(r), r));
 	CHECK(sameV(f.positionFromFrame(r), r));
 	CHECK(sameV(f.directionToFrame(v), v));
 	CHECK(sameV(f.directionFromFrame(v), v));
 
-	BodyState to = f.stateToFrame(s);
-	BodyState from = f.stateFromFrame(s);
+	StateVector to = f.stateToFrame(s);
+	StateVector from = f.stateFromFrame(s);
 	CHECK(sameV(to.position, r) && sameV(to.velocity, v));
 	CHECK(sameV(from.position, r) && sameV(from.velocity, v));
 }
@@ -84,14 +84,14 @@ TEST(frame_position_round_trip) {
 
 TEST(frame_state_round_trip) {
 	Frame f = spinningFrame(-987.25);
-	BodyState s = movingPoint(-987.25);
+	StateVector s = movingPoint(-987.25);
 
-	BodyState back = f.stateFromFrame(f.stateToFrame(s));
+	StateVector back = f.stateFromFrame(f.stateToFrame(s));
 	CHECK(relErr(back.position, s.position) < 1e-15);
 	CHECK(relErr(back.velocity, s.velocity) < 1e-12);
 
-	BodyState sp{Vec3(6.4e6, -1.1e6, 2.5e5), Vec3(120.0, -7.5, 3.0)};
-	BodyState again = f.stateToFrame(f.stateFromFrame(sp));
+	StateVector sp{Vec3(6.4e6, -1.1e6, 2.5e5), Vec3(120.0, -7.5, 3.0)};
+	StateVector again = f.stateToFrame(f.stateFromFrame(sp));
 	CHECK(relErr(again.position, sp.position) < 1e-9);
 	CHECK(relErr(again.velocity, sp.velocity) < 1e-9);
 }
@@ -99,8 +99,8 @@ TEST(frame_state_round_trip) {
 TEST(frame_position_matches_state) {
 	// The position-only functions agree with the position part of the state functions
 	Frame f = spinningFrame(55.0);
-	BodyState s = movingPoint(55.0);
-	BodyState sp{Vec3(6.4e6, -1.1e6, 2.5e5), Vec3(1.0, 2.0, 3.0)};
+	StateVector s = movingPoint(55.0);
+	StateVector sp{Vec3(6.4e6, -1.1e6, 2.5e5), Vec3(1.0, 2.0, 3.0)};
 
 	CHECK(sameV(f.positionToFrame(s.position), f.stateToFrame(s).position));
 	CHECK(relErr(f.positionFromFrame(sp.position), f.stateFromFrame(sp).position) < 1e-15);
@@ -128,7 +128,7 @@ TEST(frame_velocity_from_frame_finite_difference) {
 	auto pointInFrame = [](double tt) {
 		Vec3 p(6.4e6, -1.1e6, 2.5e5);
 		Vec3 v(150.0, 80.0, -40.0);
-		return BodyState{p + tt * v, v};
+		return StateVector{p + tt * v, v};
 	};
 
 	Vec3 pPlus = spinningFrame(t + d).stateFromFrame(pointInFrame(t + d)).position;
@@ -146,14 +146,14 @@ TEST(frame_point_fixed_in_spinning_frame) {
 	f.rot = rotZ(0.0);
 	f.omega = Vec3(0.0, 0.0, 7.292115e-5);
 
-	BodyState s = f.stateFromFrame(BodyState{Vec3(6378137.0, 0.0, 0.0), Vec3()});
+	StateVector s = f.stateFromFrame(StateVector{Vec3(6378137.0, 0.0, 0.0), Vec3()});
 	CHECK_NEAR(s.velocity.mag(), 465.10, 0.01);
 	CHECK_NEAR(s.velocity.y(), s.velocity.mag(), 1e-12);         // +y = east at lon 0
 	CHECK_NEAR(s.velocity.dot(s.position), 0.0, 1e-6);           // perpendicular to r
 	CHECK_NEAR(s.velocity.dot(f.omega), 0.0, 1e-18);             // perpendicular to omega
 
 	// And the same point read back is at rest in the frame
-	BodyState back = f.stateToFrame(s);
+	StateVector back = f.stateToFrame(s);
 	CHECK(back.velocity.mag() < 1e-12);
 }
 
@@ -162,9 +162,9 @@ TEST(frame_moving_origin_no_spin) {
 	Frame f;
 	f.r0 = testOriginP;
 	f.v0 = testOriginV;
-	BodyState s = movingPoint(0.0);
+	StateVector s = movingPoint(0.0);
 
-	BodyState sp = f.stateToFrame(s);
+	StateVector sp = f.stateToFrame(s);
 	CHECK(relErr(sp.position, s.position - testOriginP) < 1e-15);
 	CHECK(relErr(sp.velocity, s.velocity - testOriginV) < 1e-15);
 }
@@ -197,9 +197,9 @@ TEST(frame_to_frame_through_icrf) {
 	b.rot = rotY(-0.3) * rotX(1.1);
 	b.omega = Vec3(1e-5, -2e-5, 3e-6);
 
-	BodyState inA{Vec3(6.4e6, -1.1e6, 2.5e5), Vec3(150.0, 80.0, -40.0)};
-	BodyState inB = b.stateToFrame(a.stateFromFrame(inA));
-	BodyState backInA = a.stateToFrame(b.stateFromFrame(inB));
+	StateVector inA{Vec3(6.4e6, -1.1e6, 2.5e5), Vec3(150.0, 80.0, -40.0)};
+	StateVector inB = b.stateToFrame(a.stateFromFrame(inA));
+	StateVector backInA = a.stateToFrame(b.stateFromFrame(inB));
 
 	CHECK(relErr(backInA.position, inA.position) < 1e-6);
 	CHECK(relErr(backInA.velocity, inA.velocity) < 1e-6);
@@ -212,7 +212,7 @@ TEST(frame_child_origin_is_zero_in_child) {
 	Vec3 offset(6.4e6, -1.1e6, 2.5e5);
 	Frame child = attachChild(parent, offset, rotX(0.2) * rotZ(-0.9));
 
-	BodyState inChild = child.stateToFrame(BodyState{child.r0, child.v0});
+	StateVector inChild = child.stateToFrame(StateVector{child.r0, child.v0});
 	CHECK(inChild.position.mag() < 1e-6);
 	CHECK(inChild.velocity.mag() < 1e-9);
 
@@ -226,7 +226,7 @@ TEST(frame_child_origin_is_fixed_point_of_parent) {
 	Vec3 offset(6.4e6, -1.1e6, 2.5e5);
 	Frame child = attachChild(parent, offset, rotX(0.2));
 
-	BodyState fixed = parent.stateFromFrame(BodyState{offset, Vec3()});
+	StateVector fixed = parent.stateFromFrame(StateVector{offset, Vec3()});
 	CHECK(sameV(child.r0, fixed.position));
 	CHECK(sameV(child.v0, fixed.velocity));
 }
@@ -251,12 +251,12 @@ TEST(frame_child_point_agrees_with_parent) {
 	Mat3 fixedRot = rotY(0.5) * rotZ(1.7);
 	Frame child = attachChild(parent, offset, fixedRot);
 
-	BodyState inChild{Vec3(100.0, -50.0, 1000.0), Vec3(3.0, 4.0, -5.0)};
-	BodyState inParent{offset + fixedRot.transpose() * inChild.position,
+	StateVector inChild{Vec3(100.0, -50.0, 1000.0), Vec3(3.0, 4.0, -5.0)};
+	StateVector inParent{offset + fixedRot.transpose() * inChild.position,
 	                   fixedRot.transpose() * inChild.velocity};
 
-	BodyState a = child.stateFromFrame(inChild);
-	BodyState b = parent.stateFromFrame(inParent);
+	StateVector a = child.stateFromFrame(inChild);
+	StateVector b = parent.stateFromFrame(inParent);
 	CHECK(relErr(a.position, b.position) < 1e-15);
 	CHECK(relErr(a.velocity, b.velocity) < 1e-12);
 }

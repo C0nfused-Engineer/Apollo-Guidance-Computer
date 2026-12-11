@@ -5,6 +5,6 @@
 #include "env/solar_system.h"
 #include "env/body.h"
 
-std::vector<BodyState> gravitation(const SolarSystem& s, const std::vector<BodyState>& state);
+std::vector<StateVector> gravitation(const SolarSystem& s, const std::vector<StateVector>& state);
 
 #endif

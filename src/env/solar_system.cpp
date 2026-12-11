@@ -9,7 +9,7 @@
 #include "env/body.h"
 #include "core/vec3.h"
 
-int SolarSystem::addBody(BodyInfo info, BodyState state) {
+int SolarSystem::addBody(BodyInfo info, StateVector state) {
 	int idx = static_cast<int>(bodyInfos.size());
 	int pId = info.parentIndex;
 	
@@ -41,7 +41,7 @@ bool SolarSystem::contains(int naifId) const {
 	return it != lookup.end();
 }
 
-void SolarSystem::setStates(const std::vector<BodyState>& s, long long stp) {
+void SolarSystem::setStates(const std::vector<StateVector>& s, long long stp) {
 	if(s.size() != bodyStates.size()) throw std::invalid_argument("size mismatch");
 	bodyStates = s;
 	step += stp;

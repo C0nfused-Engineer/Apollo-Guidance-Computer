@@ -12,7 +12,7 @@
 #include "core/constants.h"
 #include "core/vec3.h"
 
-double totalEnergy(const SolarSystem& s, const std::vector<BodyState>& states) {
+double totalEnergy(const SolarSystem& s, const std::vector<StateVector>& states) {
 	if(states.size() != s.size()) throw std::invalid_argument("state vector size mismatch");
 	
 	double KE = 0.0; // KE in Joule*G
@@ -32,10 +32,10 @@ double totalEnergy(const SolarSystem& s, const std::vector<BodyState>& states) {
 	
 	double PEj2 = 0;
 	for(size_t i = 0; i < states.size(); i++) {
-		const BodyState& body = states[i];
+		const StateVector& body = states[i];
 		const BodyInfo& bodyI = s.getInfo(static_cast<int>(i)); 
 		if(bodyI.parentIndex != noParent && s.getInfo(bodyI.parentIndex).j2 != -1) {
-			const BodyState& parent = states[bodyI.parentIndex];
+			const StateVector& parent = states[bodyI.parentIndex];
 			const BodyInfo& parentI = s.getInfo(bodyI.parentIndex);
 			Vec3 r = body.position - parent.position;
 			double r2 = r.dot(r);
@@ -49,7 +49,7 @@ double totalEnergy(const SolarSystem& s, const std::vector<BodyState>& states) {
 	return (KE + PE + PEj2) / constants::G;
 }
 
-Vec3 totalLinearMomentum(const SolarSystem& s, const std::vector<BodyState>& states) {
+Vec3 totalLinearMomentum(const SolarSystem& s, const std::vector<StateVector>& states) {
 	if(states.size() != s.size()) throw std::invalid_argument("state vector size mismatch");
 	
 	Vec3 P_total = Vec3(); // linear momentum in Ns*G
@@ -61,7 +61,7 @@ Vec3 totalLinearMomentum(const SolarSystem& s, const std::vector<BodyState>& sta
 	return P_total / constants::G;
 }
 
-Vec3 totalAngularMomentum(const SolarSystem& s, const std::vector<BodyState>& states) {
+Vec3 totalAngularMomentum(const SolarSystem& s, const std::vector<StateVector>& states) {
 	if(states.size() != s.size()) throw std::invalid_argument("state vector size mismatch");
 	
 	Vec3 L_total = Vec3(); // angular momentum in Ns*G
@@ -81,7 +81,7 @@ double angMomentError(const Vec3& L, const Vec3& L0) {
 	return (L - L0).mag() / L0.mag();
 }
 
-double linMomentError(const Vec3& P, const Vec3& P0, const SolarSystem& s, const std::vector<BodyState>& states) {
+double linMomentError(const Vec3& P, const Vec3& P0, const SolarSystem& s, const std::vector<StateVector>& states) {
 	if(states.size() != s.size()) throw std::invalid_argument("state vector size mismatch");
 	
 	double numerator = (P - P0).mag();
@@ -94,15 +94,15 @@ double linMomentError(const Vec3& P, const Vec3& P0, const SolarSystem& s, const
 	return numerator / (denom / constants::G);
 }
 
-std::vector<RailError> verifyRails(const Rail& r, long long start, const std::vector<BodyState>& init, long long window) {
+std::vector<RailError> verifyRails(const Rail& r, long long start, const std::vector<StateVector>& init, long long window) {
 	if(r.tracks.size() != init.size()) throw std::invalid_argument("track body size mismatch");
 	if(window <= 0) throw std::invalid_argument("posititve non-zero window required");
 	
 	std::vector<RailError> results(init.size());
-	std::vector<BodyState> looked;
+	std::vector<StateVector> looked;
 	long long count = 0;
 	
-	auto compare = [&](long long k, const std::vector<BodyState>& exact) {
+	auto compare = [&](long long k, const std::vector<StateVector>& exact) {
 		r.lookupAllStep(looked, k, 0.0);
 		
 		for(size_t i = 0; i < r.tracks.size(); i++) {
@@ -129,7 +129,7 @@ std::vector<RailError> verifyRails(const Rail& r, long long start, const std::ve
 		count += 1;
 	};
 	
-	std::vector<BodyState> states = init;
+	std::vector<StateVector> states = init;
 	for(long long i = 0; i < window; i++) {
 		states = yoshida4(r.sys, states, r.sys.dt);
 		compare(start + i + 1, states);

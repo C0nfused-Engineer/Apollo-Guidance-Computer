@@ -5,12 +5,12 @@
 #include "env/solar_system.h"
 #include "env/body.h"
 
-std::vector<BodyState> gravitation(const SolarSystem& s, const std::vector<BodyState>& state) {
+std::vector<StateVector> gravitation(const SolarSystem& s, const std::vector<StateVector>& state) {
 	const size_t n = state.size();
 	if(n != s.size()) throw std::invalid_argument("state array size mismatch to solar system");
 
 	// Derivative layout: position slot holds velocity, velocity slot holds acceleration
-	std::vector<BodyState> deriv(n); // Vec3 default-constructs to zero
+	std::vector<StateVector> deriv(n); // Vec3 default-constructs to zero
 	for(size_t i = 0; i < n; i++) {
 		deriv[i].position = state[i].velocity;
 	}
@@ -34,10 +34,10 @@ std::vector<BodyState> gravitation(const SolarSystem& s, const std::vector<BodyS
 
 	// J2 Acceleration
 	for(size_t i = 0; i < n; i++) {
-		const BodyState& body = state[i];
+		const StateVector& body = state[i];
 		const BodyInfo& bodyI = s.getInfo(static_cast<int>(i)); 
 		if(bodyI.parentIndex != noParent && s.getInfo(bodyI.parentIndex).j2 != -1) {
-			const BodyState& parent = state[bodyI.parentIndex];
+			const StateVector& parent = state[bodyI.parentIndex];
 			const BodyInfo& parentI = s.getInfo(bodyI.parentIndex);
 			Vec3 r = body.position - parent.position;
 			double r2 = r.dot(r);

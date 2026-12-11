@@ -113,7 +113,7 @@ TEST(verify_bad_args_throw) {
 	SolarSystem s = buildFromFile("data/systems/j2000.sys");
 	s.dt = 75.0;
 	
-	std::vector<BodyState> wrong(s.size() - 1);
+	std::vector<StateVector> wrong(s.size() - 1);
 	bool sizeThrew = false, windowThrew = false;
 	try { verifyRails(j2000Rail(), 0, wrong, 10); } catch (const std::invalid_argument& e) { sizeThrew = true; }
 	try { verifyRails(j2000Rail(), 0, s.getStates(), 0); } catch (const std::invalid_argument& e) { windowThrew = true; }

@@ -41,7 +41,7 @@ struct Track {
 struct Rail {
 	SolarSystem sys;
 	std::vector<Track> tracks;
-	std::map<long long, std::vector<BodyState>> checkpoints;
+	std::map<long long, std::vector<StateVector>> checkpoints;
 	
 	static constexpr long long checkpointInterval = 32768;
 	long long lookBackMargin = 0;
@@ -50,25 +50,25 @@ struct Rail {
 	
 	explicit Rail(SolarSystem s);
 	
-	void recordStep(long long step, const std::vector<BodyState>& states);
-	void build(long long start, const std::vector<BodyState>& startState);
-	BodyState lookupStep(int body, long long step, double frac) const;
-	BodyState lookupTime(int body, double t) const;
-	void lookupAllStep(std::vector<BodyState>& out, long long step, double frac) const;
-	void lookupAllTime(std::vector<BodyState>& out, double t) const;
+	void recordStep(long long step, const std::vector<StateVector>& states);
+	void build(long long start, const std::vector<StateVector>& startState);
+	StateVector lookupStep(int body, long long step, double frac) const;
+	StateVector lookupTime(int body, double t) const;
+	void lookupAllStep(std::vector<StateVector>& out, long long step, double frac) const;
+	void lookupAllTime(std::vector<StateVector>& out, double t) const;
 	long long firstUsableStep() const;
 	long long lastUsableStep() const;
 	long long advanceStep(long long nowStep, long long budget);
 	long long advanceTime(double t, long long budget);
-	void addCheckpoint(long long step, const std::vector<BodyState>& states);
+	void addCheckpoint(long long step, const std::vector<StateVector>& states);
 	void jumpToStep(long long target);
 	void jumpToTime(double t);
-	void lookupAllWithAccelStep(std::vector<BodyState>& statesOut, std::vector<Vec3>& accelOut, long long step, double frac) const;
-	void lookupAllWithAccelTime(std::vector<BodyState>& statesOut, std::vector<Vec3>& accelOut, double t) const;
+	void lookupAllWithAccelStep(std::vector<StateVector>& statesOut, std::vector<Vec3>& accelOut, long long step, double frac) const;
+	void lookupAllWithAccelTime(std::vector<StateVector>& statesOut, std::vector<Vec3>& accelOut, double t) const;
 	Vec3 accelerationTime(size_t body, double t) const;
 	void timeToStep(double t, long long& step, double& frac) const;
 };
 
 std::vector<int> calculateStride(const SolarSystem& s, double epsilon, int maxStride = 1024);
-BodyState interpolate(const Sample& n0, const Sample& n1, double h, double tau);
+StateVector interpolate(const Sample& n0, const Sample& n1, double h, double tau);
 #endif

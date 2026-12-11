@@ -27,7 +27,7 @@ SolarSystem buildFromFile(const std::string& loadPath) {
 	SolarSystem sys;
 	std::string line;
 	BodyInfo info;
-	BodyState state;
+	StateVector state;
 	while(std::getline(file, line)) {		
 		std::vector<std::string> tokens = splitLine(line);
 		if(tokens.empty()) continue;
